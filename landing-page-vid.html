@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <meta name="description" content="Dashboard geospasial kawasan Bandara Mathilda Batlayeri (SXK/WAPS), Saumlaki, Kepulauan Tanimbar — zonasi kebisingan PERMENHUB 62/2021, kontur WECPNL, KKOP, dan kesesuaian ruang ITBX (RDTR)." />
+    <title>Dashboard Geospasial Kawasan Bandara Mathilda Batlayeri: Kebisingan, KKOP, &amp; Kesesuaian Ruang — SXK / WAPS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --navy: #0c1d30;
+        --navy-2: #12283f;
+        --ink: #16222e;
+        --ink-soft: #44586a;
+        --paper: #f4f6f8;
+        --surface: #ffffff;
+        --line: #d7dee5;
+        --blue: #1565c0;
+        --blue-bright: #3d8bdb;
+        --red: #dc2626;
+        --yellow: #b98a04;
+        --yellow-fill: #eab308;
+        --green: #15803d;
+        --hero-ink: #eef4fa;
+        --hero-soft: #a9bfd4;
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #e8eef4;
+          --ink-soft: #9db1c3;
+          --paper: #0a1622;
+          --surface: #122334;
+          --line: #24384c;
+          --blue: #3d8bdb;
+          --yellow: #e3b81c;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+      }
+      body {
+        margin: 0;
+        font-family: "Archivo", system-ui, sans-serif;
+        background: var(--paper);
+        color: var(--ink);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      a { color: var(--blue); }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+      /* ---------- Nav ---------- */
+      .nav {
+        position: fixed; inset: 0 0 auto 0; z-index: 50;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 14px 24px;
+        color: var(--hero-ink);
+        transition: background .35s ease, box-shadow .35s ease;
+      }
+      .nav.scrolled {
+        background: color-mix(in srgb, var(--navy) 92%, transparent);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 1px 0 rgba(255,255,255,.08);
+      }
+      .nav .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: .02em; font-size: 15px; color: var(--hero-ink); text-decoration: none; min-height: 40px; }
+      .nav .brand .code { font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 600; border: 1px solid rgba(255,255,255,.35); padding: 3px 8px; border-radius: 999px; color: var(--hero-soft); }
+      .nav .links { display: flex; gap: 4px; align-items: center; }
+      .nav .links a { color: var(--hero-soft); text-decoration: none; font-size: 14px; font-weight: 600; padding: 10px 12px; border-radius: 8px; min-height: 40px; display: inline-flex; align-items: center; }
+      .nav .links a:hover { color: #fff; }
+      .nav .links a.cta-nav { background: var(--blue); color: #fff; margin-left: 8px; }
+      .nav .links a.cta-nav:hover { background: var(--blue-bright); }
+      @media (max-width: 760px) { .nav .links a:not(.cta-nav) { display: none; } .nav .brand .code { display: none; } .nav .brand { white-space: nowrap; } }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        position: relative; overflow: hidden;
+        background: var(--navy); color: var(--hero-ink);
+        padding: 148px 0 0;
+      }
+      .hero-bg { position: absolute; inset: 0; }
+      .hero-bg svg { width: 100%; height: 100%; display: block; }
+      .hero-media-note {
+        position: absolute; right: 18px; bottom: 92px; z-index: 3;
+        max-width: 300px;
+        font-family: "IBM Plex Mono", monospace; font-size: 11px; line-height: 1.55;
+        color: var(--hero-soft);
+        border: 1px dashed rgba(169,191,212,.45); border-radius: 10px;
+        padding: 10px 12px; background: rgba(12,29,48,.55);
+      }
+      .hero-media-note strong { color: var(--hero-ink); display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+      @media (max-width: 760px) { .hero-media-note { display: none; } }
+      .hero-inner { position: relative; z-index: 2; }
+      .hero .airport-line {
+        font-family: "IBM Plex Mono", monospace; font-size: 13px; letter-spacing: .14em;
+        text-transform: uppercase; color: var(--blue-bright); margin: 0 0 18px;
+        display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      }
+      .hero .airport-line::before { content: ""; width: 38px; height: 1px; background: var(--blue-bright); }
+      .hero h1 {
+        font-size: clamp(40px, 6.4vw, 76px); line-height: 1.02; font-weight: 900;
+        letter-spacing: -0.015em; margin: 0 0 22px; max-width: 26ch;
+      }
+      .hero h1 .accent { color: var(--yellow-fill); }
+      .hero .lede { font-size: clamp(17px, 2vw, 20px); color: var(--hero-soft); max-width: 62ch; margin: 0 0 34px; }
+      .hero .lede strong { color: var(--hero-ink); }
+      .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 10px;
+        min-height: 52px; padding: 14px 26px; border-radius: 10px;
+        font-weight: 700; font-size: 16px; text-decoration: none;
+      }
+      .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 10px 30px rgba(21,101,192,.45); }
+      .btn-primary:hover { background: var(--blue-bright); }
+      .btn-ghost { border: 1px solid rgba(255,255,255,.3); color: var(--hero-ink); }
+      .btn-ghost:hover { border-color: rgba(255,255,255,.6); color: #fff; }
+      .hero-meta { margin-top: 16px; font-size: 13.5px; color: var(--hero-soft); }
+
+      /* stat strip */
+      .stat-strip {
+        position: relative; z-index: 2; margin-top: 64px;
+        border-top: 1px solid rgba(255,255,255,.12);
+        background: rgba(9, 22, 36, .55);
+      }
+      .stat-strip .wrap { display: grid; grid-template-columns: repeat(4, 1fr); }
+      .stat { padding: 26px 22px 30px; border-left: 1px solid rgba(255,255,255,.1); }
+      .stat:first-child { border-left: none; padding-left: 0; }
+      .stat .num { font-size: clamp(30px, 3.6vw, 44px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.05; }
+      .stat .num .unit { font-size: .5em; font-weight: 600; color: var(--hero-soft); margin-left: 4px; }
+      .stat .lbl { font-size: 13px; color: var(--hero-soft); margin-top: 6px; line-height: 1.45; }
+      @media (max-width: 760px) {
+        .stat-strip .wrap { grid-template-columns: 1fr 1fr; }
+        .stat { padding: 20px 14px 24px; }
+        .stat:nth-child(3) { border-left: none; padding-left: 0; }
+      }
+
+      /* ---------- Sections ---------- */
+      section.block { padding: 96px 0; }
+      section.block.tight { padding: 72px 0; }
+      .sec-head { max-width: 720px; margin-bottom: 44px; }
+      .sec-head .kicker {
+        font-family: "IBM Plex Mono", monospace; font-size: 12px; letter-spacing: .16em;
+        text-transform: uppercase; color: var(--blue); margin: 0 0 12px; font-weight: 600;
+      }
+      .sec-head h2 { font-size: clamp(28px, 3.6vw, 42px); line-height: 1.12; font-weight: 800; letter-spacing: -0.01em; margin: 0 0 14px; }
+      .sec-head p { color: var(--ink-soft); font-size: 17px; margin: 0; }
+
+      /* problem / solution */
+      .ps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+      @media (max-width: 860px) { .ps-grid { grid-template-columns: 1fr; } }
+      .ps-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 34px 32px; }
+      .ps-card h3 { margin: 0 0 6px; font-size: 21px; font-weight: 800; }
+      .ps-card .sub { color: var(--ink-soft); font-size: 14.5px; margin: 0 0 20px; }
+      .ps-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+      .ps-card li { display: flex; gap: 12px; font-size: 15.5px; }
+      .ps-card li .mark { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; margin-top: 2px; }
+      .mark-x { background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--red); }
+      .mark-v { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
+      .ps-card.solution { border-color: color-mix(in srgb, var(--blue) 40%, var(--line)); }
+
+      /* features */
+      .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+      @media (max-width: 980px) { .feat-grid { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 620px) { .feat-grid { grid-template-columns: 1fr; } }
+      .feat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 26px; }
+      .feat .fnum { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--blue); font-weight: 600; letter-spacing: .1em; }
+      .feat h3 { margin: 10px 0 8px; font-size: 19px; font-weight: 800; line-height: 1.25; }
+      .feat p { margin: 0; color: var(--ink-soft); font-size: 15px; }
+      .feat.wide { grid-column: span 2; }
+      @media (max-width: 620px) { .feat.wide { grid-column: span 1; } }
+
+      /* zones */
+      .zone-band { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+      @media (max-width: 860px) { .zone-band { grid-template-columns: 1fr; } }
+      .zone { border-radius: var(--radius); padding: 30px 28px; color: #fff; position: relative; overflow: hidden; }
+      .zone .zrange { font-family: "IBM Plex Mono", monospace; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
+      .zone h3 { margin: 8px 0 4px; font-size: 24px; font-weight: 800; }
+      .zone .zdb { font-size: 15px; font-weight: 700; opacity: .92; margin: 0 0 12px; }
+      .zone p { margin: 0; font-size: 15px; opacity: .94; }
+      .zone.red { background: linear-gradient(160deg, #b91c1c, #7f1d1d); }
+      .zone.yellow { background: linear-gradient(160deg, #a97b06, #7c5a04); }
+      .zone.green { background: linear-gradient(160deg, #15803d, #14532d); }
+
+      /* data tables */
+      .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+      table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15px; }
+      th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+      th { font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; }
+      tr:last-child td { border-bottom: none; }
+      td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+      @media (max-width: 640px) {
+        table { min-width: 0; font-size: 13px; }
+        th, td { padding: 10px 10px; }
+      }
+      .two-col { display: grid; grid-template-columns: 1.15fr .85fr; gap: 28px; align-items: start; }
+      @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+      .note-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 26px; }
+      .note-box h3 { margin: 0 0 10px; font-size: 18px; font-weight: 800; }
+      .note-box p, .note-box li { font-size: 15px; color: var(--ink-soft); }
+      .note-box p { margin: 0 0 12px; }
+      .note-box p:last-child { margin-bottom: 0; }
+      .note-box strong { color: var(--ink); }
+
+      /* image placeholders */
+      .img-slot {
+        border: 1.5px dashed color-mix(in srgb, var(--blue) 45%, var(--line));
+        border-radius: var(--radius);
+        background: color-mix(in srgb, var(--blue) 5%, var(--surface));
+        padding: 30px 28px; display: grid; gap: 8px; align-content: center; min-height: 220px;
+      }
+      .img-slot .tag { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); font-weight: 600; }
+      .img-slot h3 { margin: 0; font-size: 19px; font-weight: 800; }
+      .img-slot p { margin: 0; color: var(--ink-soft); font-size: 14.5px; max-width: 52ch; }
+      .media-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      @media (max-width: 760px) { .media-grid { grid-template-columns: 1fr; } }
+      .video-card video { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #000; display: block; margin-bottom: 10px; }
+
+      /* trust / proof */
+      .proof-band { background: var(--navy); color: var(--hero-ink); border-radius: 20px; padding: 48px 44px; }
+      @media (max-width: 620px) { .proof-band { padding: 36px 26px; } }
+      .proof-band h2 { font-size: clamp(24px, 3vw, 34px); margin: 0 0 10px; font-weight: 800; line-height: 1.2; }
+      .proof-band > p { color: var(--hero-soft); margin: 0 0 30px; max-width: 64ch; }
+      .proof-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+      @media (max-width: 860px) { .proof-grid { grid-template-columns: 1fr; } }
+      .proof h3 { margin: 0 0 6px; font-size: 16.5px; font-weight: 800; }
+      .proof p { margin: 0; color: var(--hero-soft); font-size: 14.5px; }
+      .proof .src { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--blue-bright); display: block; margin-bottom: 8px; }
+
+      /* disclaimer + CTA */
+      .disclaimer {
+        border: 1px solid color-mix(in srgb, var(--yellow-fill) 55%, var(--line));
+        background: color-mix(in srgb, var(--yellow-fill) 8%, var(--surface));
+        border-radius: var(--radius); padding: 26px 28px; display: flex; gap: 16px;
+      }
+      .disclaimer .dicon { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; background: var(--yellow-fill); color: #3a2c00; display: grid; place-items: center; font-weight: 900; font-size: 18px; }
+      .disclaimer h3 { margin: 0 0 6px; font-size: 17px; font-weight: 800; }
+      .disclaimer p { margin: 0; font-size: 15px; color: var(--ink-soft); }
+      .cta-final { text-align: center; padding: 40px 0 8px; }
+      .cta-final h2 { font-size: clamp(28px, 4vw, 44px); font-weight: 900; letter-spacing: -0.01em; margin: 0 0 14px; }
+      .cta-final p { color: var(--ink-soft); max-width: 56ch; margin: 0 auto 30px; font-size: 17px; }
+
+      /* footer */
+      footer { background: var(--navy); color: var(--hero-soft); padding: 64px 0 40px; margin-top: 96px; }
+      footer h2 { color: var(--hero-ink); font-size: 20px; margin: 0 0 18px; font-weight: 800; }
+      .foot-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 36px; }
+      @media (max-width: 860px) { .foot-grid { grid-template-columns: 1fr; } }
+      footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; font-size: 14.5px; }
+      footer a { color: var(--hero-soft); text-decoration: underline; text-underline-offset: 3px; }
+      footer a:hover { color: #fff; }
+      .foot-bottom { border-top: 1px solid rgba(255,255,255,.12); margin-top: 44px; padding-top: 22px; font-size: 13px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+      .reveal { opacity: 0; }
+      .no-motion .reveal { opacity: 1; }
+      @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; } }
+    </style>
+  </head>
+  <body>
+    <nav class="nav" id="topnav" aria-label="Navigasi utama">
+      <a class="brand" href="#beranda">
+        <span>Mathilda Batlayeri</span>
+        <span class="code">SXK · WAPS</span>
+      </a>
+      <div class="links">
+        <a href="#masalah">Latar Belakang</a>
+        <a href="#fitur">Fitur</a>
+        <a href="#zona">Zona Kebisingan</a>
+        <a href="#paparan">Paparan</a>
+        <a href="#kkop">KKOP</a>
+        <a href="#video">Video Presentasi</a>
+        <a class="cta-nav" href="https://looperid.github.io/mathilda-batlayeri-noise-map/dashboard-geospasial-mathilda-batlayeri.html" target="_blank" rel="noopener">Buka Dashboard</a>
+      </div>
+    </nav>
+
+    <!-- ================= HERO ================= -->
+    <header class="hero" id="beranda">
+      <div class="hero-bg" id="heroBg" aria-hidden="true">
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+          <rect width="1440" height="900" fill="#0c1d30"/>
+          <g stroke="#2c537a" stroke-width="1.4" opacity="0.55">
+            <path d="M-80 700 C 300 560, 520 760, 900 640 S 1400 480, 1560 560"/>
+            <path d="M-80 640 C 300 500, 540 700, 920 580 S 1400 420, 1560 500"/>
+            <path d="M-80 580 C 300 440, 560 640, 940 520 S 1400 360, 1560 440"/>
+            <path d="M-80 520 C 300 380, 580 580, 960 460 S 1400 300, 1560 380"/>
+          </g>
+          <g stroke="#3d8bdb" stroke-width="1.6" opacity="0.5">
+            <ellipse cx="1060" cy="330" rx="180" ry="105"/>
+            <ellipse cx="1060" cy="330" rx="300" ry="180" stroke="#eab308" opacity="0.65"/>
+            <ellipse cx="1060" cy="330" rx="440" ry="265" stroke="#dc2626" opacity="0.55"/>
+            <ellipse cx="1060" cy="330" rx="600" ry="360" stroke="#15803d" opacity="0.5"/>
+          </g>
+          <g transform="rotate(24 1060 330)">
+            <rect x="830" y="316" width="460" height="28" rx="4" fill="#dbe7f3"/>
+            <rect x="830" y="316" width="460" height="28" rx="4" fill="none" stroke="#8fb4d8" stroke-width="1.5"/>
+            <line x1="852" y1="330" x2="1268" y2="330" stroke="#5b7d9e" stroke-width="2" stroke-dasharray="14 10"/>
+          </g>
+          <text x="876" y="306" fill="#a9bfd4" font-family="IBM Plex Mono, monospace" font-size="15" transform="rotate(24 876 306)">11</text>
+          <text x="1216" y="392" fill="#a9bfd4" font-family="IBM Plex Mono, monospace" font-size="15" transform="rotate(24 1216 392)">29</text>
+          <circle cx="1060" cy="330" r="5" fill="#eab308"/>
+          <text x="1080" y="322" fill="#eef4fa" font-family="IBM Plex Mono, monospace" font-size="14">ARP −7,848 · 131,335</text>
+        </svg>
+      </div>
+      <p class="hero-media-note">
+        <strong>Ruang visual — gambar sinematik 4K</strong>
+        Latar pahlawan final berupa foto udara sinematik runway 11/29 saat senja akan ditempatkan di sini. Prompt generasinya tercantum di bagian “Aset Visual” di bawah.
+      </p>
+      <div class="wrap hero-inner">
+        <p class="airport-line hero-anim">Bandara Mathilda Batlayeri · Saumlaki, Kepulauan Tanimbar, Maluku</p>
+        <h1 class="hero-anim">Dashboard Geospasial Kawasan Bandara Mathilda Batlayeri: <span class="accent">Kebisingan, KKOP, &amp; Kesesuaian Ruang.</span></h1>
+        <p class="lede hero-anim">
+          Dashboard geospasial untuk Kawasan Bandara Mathilda Batlayeri (<strong>IATA SXK · ICAO WAPS</strong>) yang menggabungkan
+          zonasi kebisingan <strong>PERMENHUB 62/2021</strong>, kontur <strong>WECPNL 70/75/80</strong>, kawasan keselamatan
+          operasi penerbangan (<strong>KKOP</strong>) menurut SNI 03-7112-2005, dan kesesuaian ruang <strong>SIMANTRA-ITBX</strong> (RDTR) —
+          tiga analisa dalam satu peta, dihitung dari geometri runway sebenarnya, bukan lingkaran perkiraan.
+        </p>
+        <div class="hero-actions hero-anim">
+          <a class="btn btn-primary" id="ctaHero" href="https://looperid.github.io/mathilda-batlayeri-noise-map/dashboard-geospasial-mathilda-batlayeri.html" target="_blank" rel="noopener">Buka Dashboard Geospasial →</a>
+          <a class="btn btn-ghost" href="#fitur">Lihat Fitur Dashboard</a>
+        </div>
+        <p class="hero-meta hero-anim">Runway 11/29 · 2.300 × 45 m · Pesawat acuan model: ATR 72-600 · 10 pergerakan/hari · ITBX: 1.559 kode KBLI, 18 sub-zona RDTR</p>
+      </div>
+      <div class="stat-strip">
+        <div class="wrap">
+          <div class="stat">
+            <div class="num"><span class="count" data-target="133.8" data-decimals="1">0</span><span class="unit">jiwa</span></div>
+            <div class="lbl">Penduduk terpapar ≥70 WECPNL (model operasi, WorldPop 2025)</div>
+          </div>
+          <div class="stat">
+            <div class="num"><span class="count" data-target="28" data-decimals="0">0</span><span class="unit">bangunan</span></div>
+            <div class="lbl">Bangunan di dalam kontur ≥70 WECPNL (OpenBuildings)</div>
+          </div>
+          <div class="stat">
+            <div class="num"><span class="count" data-target="2300" data-decimals="0">0</span><span class="unit">m</span></div>
+            <div class="lbl">Panjang runway 11/29 — dasar buffer geodesik semua zona</div>
+          </div>
+          <div class="stat">
+            <div class="num"><span class="count" data-target="15" data-decimals="0">0</span><span class="unit">km</span></div>
+            <div class="lbl">Jangkauan KKOP dari runway — 7 kawasan, batas tinggi per kawasan</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- ================= MASALAH / SOLUSI ================= -->
+      <section class="block" id="masalah">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <p class="kicker">Latar Belakang</p>
+            <h2>Aturan kebisingan bandara sulit dibaca tanpa peta</h2>
+            <p>PERMENHUB 62/2021 menetapkan tingkat kebisingan yang diperbolehkan di sekitar bandara, KKOP membatasi tinggi bangunan hingga 15 km dari runway, dan RDTR menetapkan kegiatan apa yang boleh dibangun di mana. Ketiganya berbentuk angka dan pasal — sampai dipetakan.</p>
+          </div>
+          <div class="ps-grid">
+            <article class="ps-card reveal">
+              <h3>Tanpa peta</h3>
+              <p class="sub">Yang dihadapi warga, perencana, dan pengambil keputusan di Kepulauan Tanimbar:</p>
+              <ul>
+                <li><span class="mark mark-x">✕</span><span>Zona kebisingan hanya berupa tabel jarak — tidak terlihat desa atau bangunan mana yang masuk zona mana.</span></li>
+                <li><span class="mark mark-x">✕</span><span>Batas tinggi KKOP per kawasan sulit diterjemahkan ke lokasi nyata di lapangan.</span></li>
+                <li><span class="mark mark-x">✕</span><span>Tidak ada gambaran berapa penduduk dan bangunan yang benar-benar terpapar operasi penerbangan harian.</span></li>
+                <li><span class="mark mark-x">✕</span><span>Desa Tumbur hanya 2,4 km di selatan bandara — kedekatan itu tidak tampak dari dokumen teks.</span></li>
+              </ul>
+            </article>
+            <article class="ps-card solution reveal">
+              <h3>Dengan dashboard ini</h3>
+              <p class="sub">Satu peta interaktif yang menjawabnya secara spasial:</p>
+              <ul>
+                <li><span class="mark mark-v">✓</span><span>Zona merah, kuning, dan hijau digambar sebagai buffer geodesik berbentuk stadium mengikuti centerline runway 11/29.</span></li>
+                <li><span class="mark mark-v">✓</span><span>Tujuh kawasan KKOP dapat dinyalakan sebagai layer, lengkap dengan batas ketinggian masing-masing.</span></li>
+                <li><span class="mark mark-v">✓</span><span>Kontur WECPNL 70/75/80 dihitung dari model operasi ATR 10 pergerakan/hari dan ditumpangkan ke data penduduk serta bangunan.</span></li>
+                <li><span class="mark mark-v">✓</span><span>Posisi Desa Tumbur (2,4 km) dan arah Kota Saumlaki (14,3 km, bearing 193°) ditandai langsung pada peta.</span></li>
+                <li><span class="mark mark-v">✓</span><span>Cek kesesuaian ruang (ITBX): pilih kegiatan berdasarkan kode KBLI, klik titik mana pun di peta, dan lihat putusan I/T/B/X beserta syaratnya — hanya di dalam batas WP Kawasan Bandara.</span></li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FITUR ================= -->
+      <section class="block tight" id="fitur" style="padding-top:0">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <p class="kicker">Fitur Dashboard</p>
+            <h2>Tujuh lapis analisis dalam satu dasbor</h2>
+            <p>Setiap layer dapat dinyalakan dan dimatikan dari kontrol peta, dengan basemap Google Maps, Google Satellite, dan Esri World Imagery. Lapisan kesesuaian ruang (ITBX) hanya berlaku di dalam batas WP Kawasan Bandara.</p>
+          </div>
+          <div class="feat-grid">
+            <article class="feat reveal">
+              <span class="fnum">01</span>
+              <h3>Zonasi Kebisingan PERMENHUB 62/2021</h3>
+              <p>Tiga zona berbasis jarak dari runway: bahaya &gt;85 dB (0–500 m), waspada 70–85 dB (500 m–2 km), dan aman &lt;70 dB (2–5 km) — masing-masing dengan pedoman keselamatan pendengaran dan tata ruangnya.</p>
+            </article>
+            <article class="feat reveal">
+              <span class="fnum">02</span>
+              <h3>Layer KKOP 15 km</h3>
+              <p>Tujuh geometri kawasan keselamatan operasi penerbangan direkonstruksi dari SNI 03-7112-2005 untuk landasan kode 4: permukaan utama, ancangan, bahaya kecelakaan, transisi, horizontal-dalam, kerucut, dan horizontal-luar.</p>
+            </article>
+            <article class="feat reveal">
+              <span class="fnum">03</span>
+              <h3>Kontur WECPNL 70 / 75 / 80</h3>
+              <p>Kontur kebisingan kumulatif dari model operasi penerbangan — membentang ±4,2 km di sepanjang sumbu runway namun hanya ±0,2 km tegak lurus dari titik tengah, terkonsentrasi di ujung-ujung runway.</p>
+            </article>
+            <article class="feat reveal">
+              <span class="fnum">04</span>
+              <h3>Simulator Paparan Pesawat &amp; Jarak</h3>
+              <p>Pilih pesawat (Boeing 737-900ER, C-130H Hercules, ATR 72-600), jarak pengamat, dan fase penerbangan — simulator menampilkan estimasi dBA, zona paparan, dan batas waktu aman menurut aturan 3 dB.</p>
+            </article>
+            <article class="feat reveal">
+              <span class="fnum">05</span>
+              <h3>Tabel Reseptor</h3>
+              <p>Nilai WECPNL dan LAmax per lintasan pada titik-titik kunci: Desa Tumbur 47,7 WECPNL / 64,7 dBA, Kota Saumlaki 8,1 / 25,1 dBA, hingga threshold RWY 29 pada 81,9 WECPNL.</p>
+            </article>
+            <article class="feat reveal">
+              <span class="fnum">06</span>
+              <h3>Ekspor GeoJSON &amp; CSV</h3>
+              <p>Geometri zona, kontur, dan data reseptor dapat diunduh untuk diolah lebih lanjut di QGIS atau ArcGIS — termasuk mode WECPNL kontinu untuk analisis grid.</p>
+            </article>
+            <article class="feat reveal">
+              <span class="fnum">07</span>
+              <h3>Kesesuaian Ruang (ITBX)</h3>
+              <p>Cek kesesuaian kegiatan di titik mana pun: pilih kode KBLI (1.559 kode), klik peta, dan lihat putusan I (Diizinkan), T (Terbatas), B (Bersyarat), atau X (Tidak Diizinkan) beserta syarat dan batas intensitas KDB/KLB/KDH/tinggi pada salah satu dari 18 sub-zona RDTR-nya.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ZONA ================= -->
+      <section class="block tight" id="zona" style="padding-top:0">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <p class="kicker">Zona Kebisingan</p>
+            <h2>Tiga zona, satu sumbu runway</h2>
+            <p>Geometri zona adalah buffer geodesik dari centerline runway (berbentuk stadium, bukan lingkaran), dihitung dari koordinat ARP −7,848056 · 131,334722.</p>
+          </div>
+          <div class="zone-band">
+            <article class="zone red reveal">
+              <span class="zrange">0 – 500 m dari runway</span>
+              <h3>Zona Merah — Bahaya</h3>
+              <p class="zdb">&gt;85 – 130 dBA</p>
+              <p>Apron, taxiway, dan sempadan runway. Wajib APD pendengaran penuh (earplug/earmuff); ambang kerja 85 dBA untuk 8 jam, dan setiap kenaikan 3 dBA memotong waktu aman menjadi setengahnya.</p>
+            </article>
+            <article class="zone yellow reveal">
+              <span class="zrange">500 m – 2 km dari runway</span>
+              <h3>Zona Kuning — Waspada</h3>
+              <p class="zdb">70 – 85 dBA</p>
+              <p>Zona penyangga terbatas dan non-pemukiman: pergudangan, logistik, sabuk hijau, dan perkantoran. Disarankan insulasi akustik pada bangunan — kaca ganda dan segel akustik meredam 25–35 dBA.</p>
+            </article>
+            <article class="zone green reveal">
+              <span class="zrange">2 – 5 km dari runway</span>
+              <h3>Zona Hijau — Aman</h3>
+              <p class="zdb">&lt;70 dBA</p>
+              <p>Aman untuk permukiman, termasuk koridor Desa Tumbur. Tingkat suara terus meluruh menuju &lt;55 dBA; Kota Saumlaki pada ±14 km berada jauh di luar dampak operasi langsung.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAPARAN ================= -->
+      <section class="block tight" id="paparan" style="padding-top:0">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <p class="kicker">Paparan Penduduk &amp; Bangunan</p>
+            <h2>133,8 jiwa terpapar ≥70 WECPNL</h2>
+            <p>Angka ini dihitung dari operasi penerbangan — bukan dari jarak seperti zonasi PERMENHUB — memakai model armada ATR 10 pergerakan/hari, data penduduk WorldPop 2025, dan data bangunan OpenBuildings pada area studi 26 × 18 km.</p>
+          </div>
+          <div class="two-col">
+            <div class="table-scroll reveal">
+              <table>
+                <thead>
+                  <tr><th>Kelas WECPNL</th><th class="num">Luas (km²)</th><th class="num">Penduduk (jiwa)</th><th class="num">Bangunan</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Di bawah 70 (di luar zona)</td><td class="num">—</td><td class="num">22.663,8</td><td class="num">2.543</td></tr>
+                  <tr><td><strong>Tingkat 1</strong> · 70–75</td><td class="num">1,740</td><td class="num">86,2</td><td class="num">23</td></tr>
+                  <tr><td><strong>Tingkat 2</strong> · 75–80</td><td class="num">0,880</td><td class="num">9,1</td><td class="num">5</td></tr>
+                  <tr><td><strong>Tingkat 3</strong> · ≥80</td><td class="num">0,330</td><td class="num">38,5</td><td class="num">0</td></tr>
+                  <tr><td><strong>Total area studi</strong> (26 × 18 km)</td><td class="num"><strong>2,950</strong></td><td class="num"><strong>22.797,6</strong></td><td class="num"><strong>2.571</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="color:var(--ink-soft); font-size:13.5px; margin:10px 2px 0;">Luas 2,950 km² adalah jumlah luas ketiga kelas kontur ≥70 WECPNL; total penduduk dan bangunan mencakup seluruh area studi 26 × 18 km.</p>
+            <aside class="note-box reveal">
+              <h3>Membaca angka reseptor</h3>
+              <p><strong>Desa Tumbur</strong> (±2,4 km selatan ARP): WECPNL 47,7 — di bawah ambang. Namun LAmax per lintasannya <strong>64,7 dBA</strong>, di atas baku permukiman 55 dBA (KepMenLH 48/1996), sehingga setiap lintasan pesawat masih terdengar jelas di desa.</p>
+              <p><strong>Kota Saumlaki</strong> (±14,3 km): WECPNL 8,1 dan LAmax 25,1 dBA — praktis bebas dampak.</p>
+              <p>Dengan hanya 10 pergerakan/hari, penilaian dampak harian lebih tepat memakai LAmax per lintasan terhadap KepMenLH 48/1996; WECPNL di sini berfungsi sebagai pembanding tingkat.</p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= KKOP ================= -->
+      <section class="block tight" id="kkop" style="padding-top:0">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <p class="kicker">Kawasan Keselamatan Operasi Penerbangan</p>
+            <h2>KKOP: batas tinggi hingga 15 km dari runway</h2>
+            <p>KKOP mengatur tinggi halangan — bangunan, pohon, menara — di sekitar bandara. Ini sistem yang berbeda dari zonasi kebisingan. Geometri direkonstruksi dari SNI 03-7112-2005 untuk landasan kode 4; dasar hukumnya UU No. 1 Tahun 2009 Pasal 206 dan KM 44 Tahun 2005.</p>
+          </div>
+          <div class="table-scroll reveal">
+            <table>
+              <thead>
+                <tr><th>Kawasan</th><th>Ukuran</th><th>Batas ketinggian*</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Permukaan utama</strong> (acuan)</td><td>300 × 2.420 m di sepanjang sumbu runway</td><td>Acuan elevasi ambang landasan (±125 m MSL)</td></tr>
+                <tr><td><strong>Ancangan pendaratan &amp; lepas landas</strong></td><td>2 trapesium · 15.000 m · lebar 300–4.800 m</td><td>+0 s.d. +150 m · 2% s.d. 3.000 m, 2,5% s.d. 6.600 m, lalu datar</td></tr>
+                <tr><td><strong>Kemungkinan bahaya kecelakaan</strong></td><td>2 trapesium · 3.000 m · lebar 300–1.200 m</td><td>+60 m · kemiringan 2%</td></tr>
+                <tr><td><strong>Di bawah permukaan transisi</strong></td><td>2 strip 150–465 m dari sumbu + 4 segitiga sisi ancangan</td><td>0–45 m · kemiringan 14,3% (1:7)</td></tr>
+                <tr><td><strong>Di bawah permukaan horizontal-dalam</strong></td><td>Stadium radius 4.000 m</td><td>+45 m (datar)</td></tr>
+                <tr><td><strong>Di bawah permukaan kerucut</strong></td><td>Cincin 4.000–6.000 m</td><td>+45 s.d. +145 m · kemiringan 5%</td></tr>
+                <tr><td><strong>Di bawah permukaan horizontal-luar</strong></td><td>Cincin 6.000–15.000 m</td><td>+150 m (datar)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="reveal" style="color:var(--ink-soft); font-size:14.5px; margin-top:16px;">
+            * Relatif terhadap elevasi ambang landasan (±125 m MSL). <strong style="color:var(--ink)">Desa Tumbur</strong> berada di dalam kawasan horizontal-dalam — bangunannya dibatasi +45 m di atas elevasi ambang (±170 m MSL). <strong style="color:var(--ink)">Kota Saumlaki</strong> berada di dalam kawasan horizontal-luar, hanya 0,83 km dari tepi terluarnya.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= ASET VISUAL ================= -->
+      <section class="block tight" id="aset" style="padding-top:0">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <p class="kicker">Aset Visual</p>
+            <h2>Ruang gambar sinematik 4K</h2>
+            <p>Visual halaman ini dirancang untuk digenerate sebagai gambar sinematik 4K. Kerangka di bawah menandai posisi dan subjek setiap gambar; prompt lengkapnya menyertai laporan pembangunan halaman ini.</p>
+          </div>
+          <div class="media-grid">
+            <div class="img-slot reveal">
+              <span class="tag">Gambar pendukung 01 · Bagian fitur</span>
+              <h3>Tampilan dasbor peta dari atas meja kerja GIS</h3>
+              <p>Foto sinematik layar analis GIS yang menampilkan peta zonasi kebisingan berwarna merah–kuning–hijau di sekitar landasan pacu, cahaya sore dari jendela, kedalaman bidang dangkal, rasio 16:9, 4K.</p>
+            </div>
+            <div class="img-slot reveal">
+              <span class="tag">Gambar pendukung 02 · Bagian KKOP</span>
+              <h3>Profil permukaan keselamatan penerbangan</h3>
+              <p>Render sinematik 3D permukaan KKOP tembus pandang — bidang ancangan, kerucut, dan horizontal — melayang di atas model terrain pulau tropis dengan landasan pacu di tengahnya, rasio 16:9, 4K.</p>
+            </div>
+            <div class="img-slot reveal">
+              <span class="tag">Gambar pendukung 03 · Bagian paparan</span>
+              <h3>ATR 72-600 lepas landas di atas pesisir Tanimbar</h3>
+              <p>Foto udara sinematik pesawat turboprop ATR 72-600 menanjak dari runway pesisir saat golden hour, laut biru dan permukiman desa kecil di bawahnya, rasio 16:9, 4K.</p>
+            </div>
+            <div class="img-slot reveal">
+              <span class="tag">Konsep logo · Opsional</span>
+              <h3>Marka “SXK” bergaya kontur</h3>
+              <p>Logo minimalis: siluet landasan pacu dilihat dari atas, dikelilingi tiga busur kontur konsentris merah, kuning, dan hijau; latar biru laut gelap; gaya vektor datar tanpa teks tambahan.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIDEO PRESENTASI ================= -->
+      <!-- CATATAN: file video di bawah ini BELUM ADA di repo — JANGAN publish
+           halaman ini sebelum videos/presentasi-dashboard-v6-id.mp4 dan
+           videos/presentasi-dashboard-v6-en.mp4 (beserta posternya) diunggah
+           ke repo. Bagian ini disiapkan 2026-12-03 atas permintaan Nova. -->
+      <section class="block tight" id="video" style="padding-top:0">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <p class="kicker">Video Presentasi</p>
+            <h2>Tonton cara memakai dashboardnya</h2>
+            <p>Dua video penjelasan — Bahasa Indonesia dan English — yang memandu cara menggunakan simulasi dashboard, dari zona kebisingan dan simulator paparan sampai layer KKOP dan cek kesesuaian ruang ITBX.</p>
+          </div>
+          <div class="media-grid">
+            <div class="img-slot video-card reveal">
+              <video controls preload="metadata" poster="videos/poster-id.jpg" src="videos/presentasi-dashboard-v6-id.mp4">Peramban Anda tidak mendukung pemutaran video.</video>
+              <span class="tag">Video · Bahasa Indonesia · ±5 menit</span>
+              <h3>Video presentasi — Bahasa Indonesia</h3>
+              <p>Penjelasan lengkap cara memakai Dashboard Geospasial: simulator paparan, analisa WECPNL, layer KKOP 15 km, dan cek kesesuaian ruang (ITBX).</p>
+            </div>
+            <div class="img-slot video-card reveal">
+              <video controls preload="metadata" poster="videos/poster-en.jpg" src="videos/presentasi-dashboard-v6-en.mp4">Your browser does not support video playback.</video>
+              <span class="tag">Video · English · ±5 min</span>
+              <h3>Presentation video — English</h3>
+              <p>A full walkthrough of the Geospatial Dashboard: the exposure simulator, WECPNL analysis, the 15 km KKOP layer, and the ITBX land-suitability check.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= BUKTI / SUMBER ================= -->
+      <section class="block tight" style="padding-top:0">
+        <div class="wrap">
+          <div class="proof-band reveal">
+            <h2>Dibangun dari data dan regulasi yang dapat ditelusuri</h2>
+            <p>Dashboard ini tayang langsung di GitHub Pages dan telah dipresentasikan dalam bentuk video penjelasan berbahasa Indonesia. Setiap angka di halaman ini berasal dari model dan sumber yang sama dengan yang dipakai dashboard.</p>
+            <div class="proof-grid">
+              <div class="proof">
+                <span class="src">Data operasional</span>
+                <h3>Ditjen Hubud &amp; SkyVector</h3>
+                <p>Spesifikasi runway 11/29 (2.300 × 45 m, PCR 56 F/C/X/T), elevasi, dan jaringan rute — termasuk Ambon–Pattimura 7× per minggu dengan ATR 72-600.</p>
+              </div>
+              <div class="proof">
+                <span class="src">Data spasial</span>
+                <h3>WorldPop 2025 &amp; OpenBuildings</h3>
+                <p>Dasar perhitungan paparan: 22.797,6 jiwa dan 2.571 bangunan pada area studi 26 × 18 km di sekitar bandara.</p>
+              </div>
+              <div class="proof">
+                <span class="src">Regulasi</span>
+                <h3>PERMENHUB 62/2021 &amp; SNI 03-7112-2005</h3>
+                <p>Zonasi kebisingan mengikuti CASR Part 36; geometri KKOP mengikuti standar kawasan keselamatan operasi penerbangan untuk landasan kode 4.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= DISCLAIMER + CTA ================= -->
+      <section class="block tight" style="padding-top:0">
+        <div class="wrap">
+          <div class="disclaimer reveal">
+            <div class="dicon" aria-hidden="true">!</div>
+            <div>
+              <h3>Peta ini adalah simulasi dan model — bukan keputusan resmi</h3>
+              <p>Nilai kebisingan berasal dari model perhitungan dan ringkasan riset, bukan pengukuran lapangan di Saumlaki; geometri KKOP adalah rekonstruksi dari SNI 03-7112-2005, bukan peta KKOP resmi. Delineasi resmi berjangkar pada runway 1.850 m (2017–2018) dan batas final mengikuti penetapan Kemenhub. Kalibrasi lapangan dan metode ECAC Doc 29 / ICAO Doc 9911 diperlukan sebelum angka-angka ini dipakai untuk keputusan resmi.</p>
+              <p style="margin-top:10px;">Analisa kesesuaian ruang (ITBX) adalah prototipe/simulasi dari SIMANTRA-ITBX Dinas PUPR Kab. Kepulauan Tanimbar: matriksnya belum divalidasi formal oleh Dinas PUPR dan tidak ada nomor Perda yang ditampilkan — hasil cek ITBX di sini <strong style="color:var(--ink)">BUKAN keputusan KKPR resmi</strong>.</p>
+            </div>
+          </div>
+          <div class="cta-final reveal">
+            <h2>Jelajahi dashboardnya langsung</h2>
+            <p>Nyalakan layer KKOP, geser simulator pesawat dan jarak, cek kesesuaian ruang di titik mana pun, dan unduh datanya — semuanya berjalan di peramban Anda.</p>
+            <a class="btn btn-primary" id="ctaFinal" href="https://looperid.github.io/mathilda-batlayeri-noise-map/dashboard-geospasial-mathilda-batlayeri.html" target="_blank" rel="noopener" style="font-size:17px; padding:16px 32px;">Buka Dashboard Geospasial →</a>
+            <p style="margin-top:18px; font-size:15px;">Atau buka <a href="https://looperid.github.io/mathilda-batlayeri-noise-map/" target="_blank" rel="noopener">peta kebisingan saja (v5.2)</a> — tanpa analisa kesesuaian ruang.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer id="sumber">
+      <div class="wrap">
+        <div class="foot-grid">
+          <div>
+            <h2>Tentang proyek</h2>
+            <p style="margin:0; font-size:14.5px; max-width:44ch;">Dashboard geospasial Kawasan Bandara Mathilda Batlayeri (SXK/WAPS), Saumlaki, Kepulauan Tanimbar, Maluku — proyek portofolio GIS yang memadukan zonasi kebisingan, model paparan, KKOP, dan kesesuaian ruang ITBX dalam satu dashboard interaktif. Bandara beroperasi sejak 9 Mei 2014, menggantikan Bandara Olilit.</p>
+          </div>
+          <div>
+            <h2>Sumber data</h2>
+            <ul>
+              <li>Ditjen Perhubungan Udara, Kemenhub RI</li>
+              <li>SkyVector — data aeronautika WAPS</li>
+              <li>WorldPop 2025 — data penduduk</li>
+              <li>OpenBuildings — data bangunan</li>
+              <li>SIMANTRA-ITBX, Dinas PUPR Kab. Kepulauan Tanimbar — matriks KBLI &amp; sub-zona RDTR (prototipe)</li>
+              <li>Shapefile Landasan Pacu &amp; Batas SWP setempat</li>
+            </ul>
+          </div>
+          <div>
+            <h2>Dasar regulasi</h2>
+            <ul>
+              <li>PERMENHUB No. 62 Tahun 2021 (CASR Part 36)</li>
+              <li>UU No. 1 Tahun 2009 tentang Penerbangan, Pasal 206 &amp; 209</li>
+              <li>KM 44 Tahun 2005 &amp; SNI 03-7112-2005</li>
+              <li>KepMenLH No. 48 Tahun 1996 — baku tingkat kebisingan</li>
+              <li><a href="https://looperid.github.io/mathilda-batlayeri-noise-map/dashboard-geospasial-mathilda-batlayeri.html" target="_blank" rel="noopener">Dashboard geospasial (GitHub Pages)</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="foot-bottom">
+          <span>Dashboard Geospasial Kawasan Bandara Mathilda Batlayeri · SXK / WAPS</span>
+          <span class="mono">ARP −7,848056 · 131,334722 · Runway 11/29 · 2.300 × 45 m</span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <script>
+      (function () {
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var isMobile = window.matchMedia("(max-width: 760px)").matches;
+
+        // Nav background on scroll
+        var nav = document.getElementById("topnav");
+        function onScroll() { nav.classList.toggle("scrolled", window.scrollY > 40); }
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+
+        function formatNum(value, decimals) {
+          return value.toLocaleString("id-ID", {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals
+          });
+        }
+
+        function runCounters() {
+          document.querySelectorAll(".count").forEach(function (el) {
+            var target = parseFloat(el.getAttribute("data-target"));
+            var decimals = parseInt(el.getAttribute("data-decimals"), 10) || 0;
+            el.textContent = formatNum(target, decimals);
+          });
+        }
+
+        if (reduceMotion || !window.gsap) {
+          document.documentElement.classList.add("no-motion");
+          runCounters();
+          return;
+        }
+
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero entrance stagger
+        gsap.fromTo(".hero-anim",
+          { y: 34, opacity: 0 },
+          { y: 0, opacity: 1, duration: 1, stagger: 0.14, ease: "power3.out", delay: 0.15 }
+        );
+
+        // Hero parallax (desktop only)
+        if (!isMobile) {
+          gsap.to("#heroBg", {
+            yPercent: 14, ease: "none",
+            scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true }
+          });
+        }
+
+        // Animated counters
+        document.querySelectorAll(".count").forEach(function (el) {
+          var target = parseFloat(el.getAttribute("data-target"));
+          var decimals = parseInt(el.getAttribute("data-decimals"), 10) || 0;
+          var obj = { v: 0 };
+          gsap.to(obj, {
+            v: target, duration: 1.8, ease: "power2.out", delay: 0.5,
+            onUpdate: function () { el.textContent = formatNum(obj.v, decimals); },
+            onComplete: function () { el.textContent = formatNum(target, decimals); }
+          });
+        });
+
+        // Scroll-triggered reveals
+        gsap.utils.toArray(".reveal").forEach(function (el) {
+          gsap.fromTo(el,
+            { y: 36, opacity: 0 },
+            {
+              y: 0, opacity: 1, duration: 0.85, ease: "power3.out",
+              scrollTrigger: { trigger: el, start: "top 86%" }
+            }
+          );
+        });
+
+        // CTA pulse
+        gsap.to("#ctaHero", {
+          scale: 1.035, duration: 1.1, ease: "sine.inOut",
+          yoyo: true, repeat: -1, delay: 1.6
+        });
+        gsap.to("#ctaFinal", {
+          scale: 1.03, duration: 1.1, ease: "sine.inOut",
+          yoyo: true, repeat: -1
+        });
+      })();
+    </script>
+  </body>
+</html>
