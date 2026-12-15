@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Scene 3D Kawasan Mathilda Batlayeri — v10.4 Kontur, Pesawat & Sonar Kebisingan</title>
+<title>Scene 3D Kawasan Mathilda Batlayeri — v11 Titik Toponimi, Kontur, Pesawat & Sonar Kebisingan</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;height:620vh;background:#1c2a3a}
@@ -79,6 +79,34 @@ canvas{position:fixed;inset:0;z-index:0;display:block;touch-action:pan-y}
  #panelPesawat.terbuka{max-height:max(160px,calc(68vh - 284px));overflow-y:auto}
  #legendaSonar{font-size:9px}
 }
+
+/* ---- v11: panel legenda toponimi + label titik + kartu info ---- */
+#panelToponimi{position:fixed;left:12px;top:224px;width:216px;padding:8px 10px;z-index:2;display:none;max-height:44vh;overflow-y:auto}
+#panelToponimi .judulTopo{font-size:11px;font-weight:700;letter-spacing:.07em;color:#f0c078;background:none;border:0;padding:2px 0;margin:0;text-align:left;cursor:pointer;font-family:inherit;width:100%}
+#panelToponimi .judulTopo .panahLipat{float:right;color:#ffe9c4}
+#panelToponimi:not(.terbuka) .isiTopo{display:none}
+#panelToponimi .isiTopo{font-size:10.5px;line-height:1.45;color:#f7ecd8;margin-top:4px}
+#panelToponimi .legendaBaris{display:flex;align-items:center;gap:6px;margin:1px 0}
+#panelToponimi .titikWarna{width:9px;height:9px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.75)}
+#panelToponimi .cincinPrioritas{width:11px;height:11px;border-radius:50%;flex:none;border:2px solid #ff5a3c;background:transparent}
+#panelToponimi h4{margin:7px 0 2px;font-size:10.5px;color:#ffd9a0;letter-spacing:.04em}
+#panelToponimi ul{margin:0;padding-left:15px}
+#panelToponimi .catatanTopo{font-size:9.5px;color:#e8dcc6;margin-top:6px;line-height:1.4}
+.labelTopo{position:absolute;left:0;top:0;transform:translate(-50%,calc(-100% - 14px));padding:2px 8px;border-radius:999px;border:1px solid rgba(255,233,196,.55);background:rgba(12,18,28,.34);color:#fff6e6;font-size:10.5px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .25s;text-shadow:0 1px 3px rgba(0,0,0,.9);pointer-events:none}
+.labelTopo.prioritas{border-color:rgba(255,110,70,.95);background:rgba(90,22,8,.5);color:#ffe9d9}
+#kartuTopo{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:min(330px,calc(100vw - 24px));padding:10px 13px;z-index:3;display:none}
+#kartuTopo h3{margin:0 22px 3px 0;font-size:14px;color:#ffd9a0;font-family:Georgia,"Times New Roman",serif}
+#kartuTopo p{margin:1px 0;font-size:12px;line-height:1.45;color:#fff6e6}
+#kartuTopo .tutupKartu{position:absolute;top:5px;right:9px;background:none;border:0;color:#ffe9c4;font-size:16px;cursor:pointer;padding:2px 4px}
+@media (max-width:640px){
+ #panelToponimi{left:8px;top:176px;width:174px;padding:6px 8px;max-height:44vh}
+ #panelToponimi .judulTopo{min-height:32px;font-size:10px;letter-spacing:.03em;white-space:nowrap}
+ /* kolom kontrol kini 9 tombol: panel pesawat turun agar tidak meniban */
+ #panelPesawat{top:262px}
+ #panelPesawat.terbuka{max-height:max(140px,calc(68vh - 308px))}
+ .labelTopo{font-size:10px;padding:2px 7px}
+ #kartuTopo{bottom:150px}
+}
 @media (prefers-reduced-motion:reduce){#hint .panah{animation:none}#panel.ganti{animation:none}.labelPill{transition:none}.glass,.tombol{transition:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script></head>
@@ -95,6 +123,7 @@ canvas{position:fixed;inset:0;z-index:0;display:block;touch-action:pan-y}
 <button id="airBtn" class="tombol">Sungai &amp; danau: tampil</button>
 <button id="pohonBtn" class="tombol">Pepohonan: tampil</button>
 <button id="konturBtn" class="tombol">Kontur ketinggian: tampil</button>
+<button id="toponimiBtn" class="tombol">Titik toponimi: tampil</button>
 <button id="malamBtn" class="tombol">Mode malam</button>
 <button id="exagBtn" class="tombol">Relief vertikal: 1×</button>
 </div>
@@ -115,6 +144,25 @@ canvas{position:fixed;inset:0;z-index:0;display:block;touch-action:pan-y}
  <div id="legendaSonar">Jejak tanah: dekat → jauh<div class="gradasi"></div>Ilustrasi jangkauan kebisingan — skematis, bukan kontur WECPNL/LAmax resmi.</div>
 </div>
 <script>(function(){if(window.innerWidth>640){document.getElementById('panelPesawat').classList.add('terbuka');document.getElementById('lipatPesawatBtn').setAttribute('aria-expanded','true');document.getElementById('panahLipat').textContent='▾';}})();</script>
+
+<div id="panelToponimi" class="glass">
+ <button type="button" class="judulTopo" id="lipatTopoBtn" aria-expanded="false" title="Ketuk untuk membuka/menutup legenda toponimi"><span>📍 TITIK TOPONIMI · 146</span><span class="panahLipat" id="panahTopo">▸</span></button>
+ <div class="isiTopo">
+  <div id="legendaTopo"></div>
+  <div class="legendaBaris"><span class="cincinPrioritas"></span><span><b>Fasilitas terdampak</b> — di zona kebisingan 70–75 WECPNL dan/atau KKOP ujung landasan (ancangan/bahaya kecelakaan)</span></div>
+  <h4>Fasilitas terdampak (6)</h4>
+  <ul>
+   <li>SMA Negeri Amtufu Wer Tamrian — kebisingan 70–75</li>
+   <li>Sma (Tumbur) — kebisingan 70–75</li>
+   <li>ARFF Bandara Mathilda Batlayeri — kebisingan 70–75</li>
+   <li>Gapura rolurun — kebisingan 70–75</li>
+   <li>Drainase — kebisingan 70–75 + KKOP bahaya kecelakaan</li>
+   <li>Sekolah paud — KKOP ancangan</li>
+  </ul>
+  <p class="catatanTopo">Nama &amp; kategori mengikuti atribut shapefile toponimi AOI3 (146 titik; sebagian nama berulang/atribut wilayah kosong) — perlu verifikasi lapangan. Di mode bebas, ketuk titik untuk melihat datanya. Sonar pesawat tetap ilustrasi skematis, bukan kontur WECPNL resmi; titik prioritas menyala saat masuk jejak sonar.</p>
+ </div>
+</div>
+<div id="kartuTopo" class="glass"><button type="button" class="tutupKartu" id="tutupKartuTopo" aria-label="Tutup">✕</button><h3 id="kartuJudul"></h3><div id="kartuIsi"></div></div>
 <div id="kredit">Aplikasi ini dibuat oleh Nova Teddy C (087741406981)</div>
 <script type="module">
 import * as THREE from 'three';
@@ -855,6 +903,193 @@ function perbaruiLabel(){
  });
 }
 
+
+// ---- layer titik toponimi/tipologi (v11) ----
+// 146 titik fasilitas AOI3 dari shapefile toponimi ter-QC Nova; koordinat
+// EPSG:4326 diproyeksikan UTM 52S lalu dikurangi DATA.center yang sama
+// dengan boxes/KKOP/jalan. Atribut: [x, yUtara, nama, jenis, kegiatan,
+// desa, kode KKOP, zona kebisingan]. Nama mengikuti atribut apa adanya
+// (sebagian berulang/kosong) — perlu verifikasi lapangan.
+const TOPONIMI=[[24.0,-5483.0,"Balai Desa Ilngei","Sosial","Balai Warga","Ilngei","K01G",""],[1860.9,-5474.7,"Paskal PU Rumah","Perdagangan dan Jasa","Jasa","Wowonda","K01G",""],[1520.2,-5445.4,"Gereja Katolik Kuasi Paroki St. Maria Imaculata, Wowonda","Peribadatan","Gereja","Wowonda","K01G",""],[1727.6,-5368.5,"SD NK 2 St. Theresia","Pendidikan","SD/Setingkat","Wowonda","K01G",""],[927.6,-5351.5,"Rental Mobil","Perdagangan dan Jasa","Jasa","Wowonda","K01G",""],[1380.7,-5347.1,"Aslan Rangkoly","Perdagangan dan Jasa","Jasa","Wowonda","K01G",""],[1341.3,-5324.7,"Rian Yabarmase","Perdagangan dan Jasa","Jasa","Wowonda","K01G",""],[155.3,-5310.8,"Pos Securiti","Pertahanan dan Keamanan","Pos Keamanan","Wowonda","K01F",""],[1183.3,-5238.7,"SD Naskat I St. Theresia Wowonda","Pendidikan","SD/Setingkat","Wowonda","K01F",""],[709.2,-5193.0,"SMP N 4 Tanimbar Selatan","Pendidikan","SMP/Setingkat","Wowonda","Tidak Ada",""],[-1388.9,-4625.6,"SPBU Mini","Perdagangan dan Jasa","Jasa","Ilngei","K01F",""],[4143.5,-4052.2,"Cinta Kasih Desa Tumbur","Pariwisata dan Hiburan","Objek Wisata","Wowonda","Tidak Ada",""],[-117.1,-2465.2,"Toko Tanimbar Jaya","Perdagangan dan Jasa","Pertokoan","Tumbur","K01E",""],[-3764.3,-1979.3,"Air Webolar","Pariwisata dan Hiburan","Objek Wisata","Ilngei","K01F",""],[366.4,-1862.9,"Land Farming","Pariwisata dan Hiburan","Objek Wisata","Tumbur","K01E",""],[689.2,-1645.2,"Wisata Tebing Putih","Pariwisata dan Hiburan","Objek Wisata","Tumbur","K01E",""],[-3833.2,-1389.3,"Sumber Air WMOMOLIN","Fisik Alamiah/Buatan","Mata Air","Ilngei","K01E",""],[2511.3,-1121.7,"Gereja Katolik Stasi Kristus Raja, Tumbur","Peribadatan","Gereja","Tumbur","K01E",""],[2504.7,-918.0,"Lapangan Sepak Bola Desa Tumbur","Olahraga","Lapangan Olahraga","Tumbur","K01E",""],[2743.5,-879.0,"Balai Pertemuan","Sosial","Balai Warga","Tumbur","K01E",""],[-5655.2,-342.5,"SMP Negeri 8 Tanimbar Selatan","Pendidikan","SMP/Setingkat","Ilngei","K01F",""],[-5593.9,-293.3,"Gereja Sejahtera Jemaat GPM Wesawak","Peribadatan","Gereja","Ilngei","K01F",""],[-130.0,-319.0,"Faskes Saumlaki Mabes TNI","Kesehatan","Rumah Sakit","Tumbur","Tidak Ada",""],[1126.6,-243.3,"Puskesmas Perawatan Lorulun","Kesehatan","Puskesmas","Tumbur","K01E",""],[-5588.9,-143.3,"Gereja Katolik Stasi Santo Lukas, Wesawak","Peribadatan","Gereja","Ilngei","K01F",""],[-1001.0,29.7,"Kolam Renang Impian Bunda","Olahraga","Kolam Renang/Olah Raga Air","Tumbur","K01E",""],[1110.3,70.1,"SMA Negeri Amtufu Wer Tamrian","Pendidikan","SMA/Setingkat","Tumbur","K01E","70-75 WECPNL Tingkat 1"],[-6568.7,121.9,"Warung Solo","Perdagangan dan Jasa","Warung","Ilngei","K01F",""],[-1067.0,180.3,"Pertashop Tumbur","Perdagangan dan Jasa","Jasa","Tumbur","K01E",""],[3918.0,412.5,"Kuburan Katolik Desa Lorulun","RTH dan Sejenis","Makam","Lorulun","K01E",""],[-1192.1,452.7,"Warung Albanam","Perdagangan dan Jasa","Warung","Tumbur","K01E",""],[3967.1,522.0,"SD NK 1 St Aloysius dan SD NK 2 St Aloysius","Pendidikan","SD/Setingkat","Lorulun","K01E",""],[4046.6,579.2,"Balai Desa Lorulun","Sosial","Balai Warga","Lorulun","K01E",""],[4083.5,660.3,"Junior Playstation","Pariwisata dan Hiburan","Tempat Hiburan Lainnya","Lorulun","K01E",""],[4035.2,711.6,"Gereja Katolik Paroki Santo Petrus dan Paulus, Lorulun","Peribadatan","Gereja","Lorulun","K01E",""],[4001.7,778.4,"Susteran Dina Santo Yoseph Paroki Lorulun","Peribadatan","Gereja","Lorulun","K01E",""],[4235.1,839.8,"Lapangan Bola Voli dan Bola Futsal Desa Lorulun","Olahraga","Lapangan Olahraga","Lorulun","K01E",""],[-761.2,895.5,"ARFF Bandara Mathilda Batlayeri","Transportasi dan Utilitas","Bandara","Tumbur","K01E","70-75 WECPNL Tingkat 1"],[-949.5,954.5,"Mathilda Batlayeri Airport","Transportasi dan Utilitas","Bandara","Tumbur","K01E",""],[4153.0,928.8,"Gunung Bokat (Ridas)","Fisik Alamiah/Buatan","Gunung","Lorulun","K01E",""],[-959.7,969.6,"Bank BRI ATM - Mathilda Batlayeri","Perdagangan dan Jasa","Bank","Tumbur","K01E",""],[4261.4,941.5,"SMP Negeri 1 Wertamrian","Pendidikan","SMP/Setingkat","Lorulun","K01E",""],[4587.8,1126.2,"Pantai Pariwisata Desa Lorulun","Fisik Alamiah/Buatan","Perairan Lainnya","Lorulun","K01F",""],[4396.6,1149.9,"Kantor Camat Wer Tamrian","Perkantoran","Kantor Pemerintah","Lorulun","K01F",""],[321.7,-1334.7,"Amp","Tambang","Pertambangan","Tumbur","K01E",""],[321.7,-1334.7,"Amp","Tambang","Pertambangan","Tumbur","K01E",""],[283.6,-1297.0,"Amp","Tambang","Pertambangan","Tumbur","K01E",""],[300.7,-1331.1,"Amp","Tambang","Pertambangan","Tumbur","K01E",""],[-610.8,1605.5,"Danau Lorulun","Pariwisata dan Hiburan","Objek Wisata","","",""],[4037.4,586.1,"Drainase","Fisik Alamiah/Buatan","Perairan Lainnya","Lorulun","Tidak Ada",""],[4003.7,645.4,"Rumah adat","Pariwisata dan Hiburan","Objek Wisata","Lorulun","K01E",""],[3951.0,455.1,"Makam","RTH dan Sejenis","Makam","Lorulun","K01E",""],[1201.3,61.0,"Gapura rolurun","Pariwisata dan Hiburan","Tugu/Monumen/Gapura","Lorulun","Tidak Ada","70-75 WECPNL Tingkat 1"],[1166.9,66.0,"Sma","Pendidikan","SMA/Setingkat","Tumbur","Tidak Ada","70-75 WECPNL Tingkat 1"],[-3773.6,-1675.9,"Rencana bendungan","Fisik Alamiah/Buatan","Perairan Lainnya","Ilngei","K01E",""],[2499.5,-1058.3,"Pengrajin tenun dan ukir kayu ulin","Perdagangan dan Jasa","Jasa","Tumbur","K01E",""],[2503.0,-1047.7,"Sumur","Fisik Alamiah/Buatan","Mata Air","Tumbur","K01E",""],[686.8,2259.1,"Drainase","Fisik Alamiah/Buatan","Perairan Lainnya","Lorulun","K01E",""],[1234.3,401.4,"Spbu","Perdagangan dan Jasa","Jasa","Lorulun","K01E",""],[1197.8,103.6,"Drainase","Fisik Alamiah/Buatan","Perairan Lainnya","Lorulun","K01C","70-75 WECPNL Tingkat 1"],[2757.3,445.9,"Gereja","Peribadatan","Gereja","Lorulun","K01E",""],[3980.9,502.0,"Drainase","Fisik Alamiah/Buatan","Perairan Lainnya","Lorulun","Tidak Ada",""],[3956.4,476.4,"Sungai/muara","Fisik Alamiah/Buatan","Perairan Lainnya","Lorulun","K01E",""],[4035.4,666.3,"Drainase","Fisik Alamiah/Buatan","Perairan Lainnya","Lorulun","Tidak Ada",""],[4002.9,688.6,"Saluran Air","Fisik Alamiah/Buatan","Perairan Lainnya","Lorulun","Tidak Ada",""],[4241.6,841.0,"Lapangan","Olahraga","Lapangan Olahraga","Lorulun","K01E",""],[4264.8,900.8,"Saluran air tetapi terputus","Fisik Alamiah/Buatan","Perairan Lainnya","Lorulun","K01E",""],[4819.6,1318.8,"Pesisir","Pariwisata dan Hiburan","Objek Wisata","Lorulun","Tidak Ada",""],[5438.9,1964.1,"Kebun jeruk","Kebun","Perkebunan","Lorulun","K01F",""],[4460.5,1099.0,"Gereja","Peribadatan","Gereja","Lorulun","Tidak Ada",""],[4438.6,1070.4,"Drainase jalan","Fisik Alamiah/Buatan","Perairan Lainnya","Lorulun","Tidak Ada",""],[4233.2,1103.4,"Sma lama","Pendidikan","SMA/Setingkat","Lorulun","K01E",""],[4071.1,745.5,"Sekolah","Pendidikan","Pendidikan Lain","Lorulun","K01E",""],[2463.5,580.4,"Pertahanan keamanan","Pertahanan dan Keamanan","Bangunan/Kantor Pertahanan Keamanan Lainnya","Lorulun","K01E",""],[2374.4,343.3,"Industri Pertanian","Industri","Pergudangan","Lorulun","K01E",""],[1929.8,20.0,"Toko tenun","Perdagangan dan Jasa","Pertokoan","Lorulun","Tidak Ada",""],[1160.0,14.8,"Kantor Camat","Perkantoran","Kantor Pemerintah","Tumbur","K01E",""],[1180.4,-1.4,"Bengkel","Perdagangan dan Jasa","Jasa","Tumbur","K01E",""],[1150.2,-73.8,"Perjas - bengkel","Perdagangan dan Jasa","Jasa","Tumbur","Tidak Ada",""],[1140.6,-106.7,"Perjas","Perdagangan dan Jasa","Jasa","Tumbur","K01E",""],[1119.8,-217.6,"Puskesmas Lolurun","Kesehatan","Puskesmas","Tumbur","Tidak Ada",""],[1108.7,-281.8,"Aula keagamaan","Peribadatan","","Tumbur","Tidak Ada",""],[1097.0,-347.6,"Toko","Perdagangan dan Jasa","Pertokoan","Tumbur","Tidak Ada",""],[1104.8,-855.8,"Pekebunan","Kebun","Perkebunan","Tumbur","Tidak Ada",""],[-1289.2,418.1,"Pangkalan TNI AU","Pertahanan dan Keamanan","Pangkalan Transportasi TNI","Tumbur","K01E",""],[-1065.1,177.8,"Spbu","Perdagangan dan Jasa","Jasa","Tumbur","K01E",""],[839.0,-889.1,"Gapura selamat datang (keluar/masuk bandara)","Pariwisata dan Hiburan","Tugu/Monumen/Gapura","Tumbur","Tidak Ada",""],[1023.5,-1001.5,"Landmark bandara (tapi rusak)","Pariwisata dan Hiburan","Tugu/Monumen/Gapura","Tumbur","K01E",""],[992.9,-1076.0,"Potensi RTH","RTH dan Sejenis","Taman","Tumbur","K01E",""],[940.2,-1121.5,"Toko","Perdagangan dan Jasa","Pertokoan","Tumbur","K01E",""],[2079.1,-860.4,"Jaringan air","Fisik Alamiah/Buatan","Perairan Lainnya","Tumbur","Tidak Ada",""],[2385.2,-950.7,"Sungai+jembatan","Fisik Alamiah/Buatan","Perairan Lainnya","Tumbur","K01E",""],[2433.3,-956.9,"Gereja","Peribadatan","Gereja","Tumbur","K01E",""],[2427.4,-1036.5,"Sekolah","Pendidikan","Pendidikan Lain","Tumbur","K01E",""],[2507.4,-1101.7,"Kantor desa","Perkantoran","Kantor Pemerintah","Tumbur","K01E",""],[2687.5,-871.6,"Posyandu","Kesehatan","Posyandu","Tumbur","K01E",""],[2767.2,-871.5,"Sekolah paud","Pendidikan","Pendidikan Lain","Tumbur","K01B",""],[2392.1,-1107.6,"Sungai","Fisik Alamiah/Buatan","Perairan Lainnya","Tumbur","Tidak Ada",""],[2235.8,-1153.5,"Akses ke makam","RTH dan Sejenis","Makam","Tumbur","Tidak Ada",""],[2051.3,-1394.9,"Akses ke makam","RTH dan Sejenis","Makam","Tumbur","Tidak Ada",""],[2051.3,-1394.9,"Makam","RTH dan Sejenis","Makam","Tumbur","Tidak Ada",""],[2193.0,-906.8,"Bak penampung dari mata air","Fisik Alamiah/Buatan","Mata Air","Tumbur","K01E",""],[-1001.3,41.0,"Kolam renang","Olahraga","Kolam Renang/Olah Raga Air","Tumbur","K01E",""],[-980.6,63.4,"Depot air minum","Perdagangan dan Jasa","Jasa","Tumbur","K01E",""],[1333.0,-5420.8,"Drainasw","Fisik Alamiah/Buatan","Perairan Lainnya","Wowonda","Tidak Ada",""],[1670.4,-5513.7,"Balai desa Wowonda","Sosial","Balai Warga","Wowonda","K01G",""],[2488.3,-1102.8,"Poskesdes","Kesehatan","Puskesmas","Tumbur","K01E",""],[324.6,-1333.9,"Amp dan galian C","Tambang","Pertambangan","Tumbur","K01E",""],[-482.6,1607.9,"Area wisata","Pariwisata dan Hiburan","Objek Wisata","","",""],[604.2,1778.6,"Gapura masuk objek wisata","Pariwisata dan Hiburan","Tugu/Monumen/Gapura","Lorulun","K01E",""],[-3668.6,-1786.5,"Sungai masuk bendungan","Fisik Alamiah/Buatan","Perairan Lainnya","Ilngei","K01E",""],[952.3,-1138.9,"Gapura desa tumbur","Pariwisata dan Hiburan","Tugu/Monumen/Gapura","Tumbur","K01E",""],[78.8,-5556.9,"Gereja","Peribadatan","Gereja","","",""],[-103.0,-5516.9,"SD Naskat Santo Urbanus","Pendidikan","SD/Setingkat","","",""],[-72.3,-5470.1,"Kantor Desa Ilengei","Perkantoran","Kantor Pemerintah","","",""],[795.7,-5582.4,"SMP N 4 TANSEL","Pendidikan","SMP/Setingkat","","",""],[795.7,-5582.4,"Pantai","Fisik Alamiah/Buatan","Perairan Lainnya","","",""],[3004.6,-7346.1,"Makam","RTH dan Sejenis","Makam","","",""],[1393.5,-5454.5,"Landmark","Pariwisata dan Hiburan","Tugu/Monumen/Gapura","Wowonda","Tidak Ada",""],[1630.7,-5488.5,"Gereja","Peribadatan","Gereja","Wowonda","Tidak Ada",""],[1890.7,-5928.2,"Lapangan","Olahraga","Lapangan Olahraga","","",""],[1825.5,-5620.4,"SD NK 2 Theresia","Pendidikan","SD/Setingkat","","",""],[1714.6,-5393.0,"SD NK 2 Theresia","Pendidikan","SD/Setingkat","Wowonda","Tidak Ada",""],[1638.8,-5450.3,"Lapangan","Olahraga","Lapangan Olahraga","Wowonda","K01G",""],[1636.9,-5486.8,"Gereja","Peribadatan","Gereja","Wowonda","Tidak Ada",""],[1670.2,-5487.6,"Kantor desa","Perkantoran","Kantor Pemerintah","Wowonda","Tidak Ada",""],[1669.1,-5488.3,"Poskamling","Pertahanan dan Keamanan","Pos Keamanan","Wowonda","Tidak Ada",""],[1876.7,-5479.8,"Sungai","Fisik Alamiah/Buatan","Perairan Lainnya","Wowonda","Tidak Ada",""],[1565.9,-5289.4,"Puskesmas pembantu desa","Kesehatan","Puskesmas","Wowonda","K01G",""],[1584.9,-5303.3,"PAUD","Pendidikan","Pendidikan Lain","Wowonda","K01G",""],[1217.4,-5329.3,"Lapangan","Olahraga","Lapangan Olahraga","Wowonda","K01G",""],[217.2,-5222.1,"Rukun Yohanes Paulus 2","Peribadatan","Gereja","Wowonda","K01F",""],[184.7,-5250.1,"Sumur warga","Fisik Alamiah/Buatan","Mata Air","Wowonda","Tidak Ada",""],[-997.9,-5010.0,"Tangki","Fisik Alamiah/Buatan","Perairan Lainnya","","",""],[-1353.7,-4685.6,"Pertanian","Kebun","Perkebunan","Ilngei","K01F",""],[-1913.7,-4142.9,"Makam","RTH dan Sejenis","Makam","","",""],[-5532.7,-226.0,"PAUD ST Ana Wwsawak","Pendidikan","Pendidikan Lain","Ilngei","K01F",""],[-5579.2,-274.6,"Gereja sejahtera","Peribadatan","Gereja","Ilngei","K01F",""],[-5618.0,-243.9,"Tandon air","Fisik Alamiah/Buatan","Perairan Lainnya","Ilngei","K01F",""],[-5642.1,-285.5,"SD Negeri Wesawak","Pendidikan","SD/Setingkat","Ilngei","K01F",""],[-5667.0,-355.3,"SMP N 1 Atap wesawak","Pendidikan","SMP/Setingkat","Ilngei","K01F",""],[-5627.9,-112.7,"Gapura kampung transmigrasi lokal","Pariwisata dan Hiburan","Tugu/Monumen/Gapura","Wowonda","Tidak Ada",""],[-6346.9,-22.1,"Makam","RTH dan Sejenis","Makam","Ilngei","K01F",""],[-7276.1,224.7,"Bataliyon invanteri 743","Pertahanan dan Keamanan","Instalasi TNI (AD/AL/AU)","Wowonda","K01F",""],[-6719.4,127.3,"Sungai","Fisik Alamiah/Buatan","Perairan Lainnya","Ilngei","K01F",""],[-5577.5,-133.9,"Gereja Katolik Santo lukas","Peribadatan","Gereja","Wowonda","Tidak Ada",""]];
+const KATEGORI_TOPO=[
+ ['Pendidikan','#ffd166',['Pendidikan']],
+ ['Kesehatan','#ff7aa8',['Kesehatan']],
+ ['Pemerintahan & keamanan','#6ec1ff',['Perkantoran','Pertahanan dan Keamanan']],
+ ['Peribadatan','#c792ff',['Peribadatan']],
+ ['Perdagangan & jasa','#7be495',['Perdagangan dan Jasa']],
+ ['Pariwisata & olahraga','#ffb26e',['Pariwisata dan Hiburan','Olahraga']],
+ ['Sosial & transportasi','#f2f2f2',['Sosial','Transportasi dan Utilitas']],
+ ['Alam, RTH & lain-lain','#5ad1e6',['Fisik Alamiah/Buatan','RTH dan Sejenis','Kebun','Tambang']]];
+const warnaTopo=jenis=>{for(const[,w,daftarJenis]of KATEGORI_TOPO)
+ if(daftarJenis.includes(jenis))return w; return '#e8dcc6';};
+const NAMA_KKOP={K01A:'K01A · permukaan utama/strip landas pacu',
+ K01B:'K01B · kawasan ancangan pendaratan & lepas landas',
+ K01C:'K01C · kawasan kemungkinan bahaya kecelakaan',
+ K01D:'K01D · kawasan di bawah permukaan transisi',
+ K01E:'K01E · kawasan di bawah permukaan horizontal dalam',
+ K01F:'K01F · kawasan di bawah permukaan kerucut',
+ K01G:'K01G · kawasan di bawah permukaan horizontal luar',
+ 'Tidak Ada':'di luar kawasan KKOP','':'tidak tercatat'};
+const grupToponimi=new THREE.Group(); scene.add(grupToponimi);
+function teksturTitik(){const c=document.createElement('canvas');c.width=c.height=64;
+ const g=c.getContext('2d');const grad=g.createRadialGradient(32,32,4,32,32,30);
+ grad.addColorStop(0,'rgba(255,255,255,1)');grad.addColorStop(0.55,'rgba(255,255,255,.95)');
+ grad.addColorStop(0.8,'rgba(255,255,255,.35)');grad.addColorStop(1,'rgba(255,255,255,0)');
+ g.fillStyle=grad;g.beginPath();g.arc(32,32,30,0,7);g.fill();
+ g.strokeStyle='rgba(20,14,6,.85)';g.lineWidth=3;g.beginPath();g.arc(32,32,17,0,7);g.stroke();
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
+function teksturCincin(){const c=document.createElement('canvas');c.width=c.height=96;
+ const g=c.getContext('2d');g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=7;
+ g.beginPath();g.arc(48,48,38,0,7);g.stroke();
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
+const texTitik=teksturTitik(),texCincin=teksturCincin();
+const titikTopo=[]; // {data,x,z,dasar,sprite,cincin,prioritas,skor}
+const posisiTiang=[];
+for(const d of TOPONIMI){
+ const[x,yUtara,nama,jenis,kegiatan,desa,kkop,kebising]=d;
+ const prioritas=!!kebising||kkop==='K01B'||kkop==='K01C';
+ const dasar=elevasi(x,yUtara);
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texTitik,
+  color:new THREE.Color(warnaTopo(jenis)),transparent:true,depthWrite:false}));
+ sprite.scale.set(prioritas?34:24,prioritas?34:24,1); sprite.renderOrder=9;
+ grupToponimi.add(sprite);
+ let cincin=null;
+ if(prioritas){cincin=new THREE.Sprite(new THREE.SpriteMaterial({map:texCincin,
+   color:0xff5a3c,transparent:true,opacity:0.9,depthWrite:false}));
+  cincin.scale.set(58,58,1); cincin.renderOrder=9; grupToponimi.add(cincin);}
+ titikTopo.push({d,x,z:-yUtara,dasar,sprite,cincin,prioritas,
+  skor:(kebising?3:0)+((kkop==='K01B'||kkop==='K01C')?2:0)});
+ posisiTiang.push(x,0,-yUtara,x,1,-yUtara); // y diisi penyesuai (ikut EXAG)
+}
+const geoTiang=new THREE.BufferGeometry();
+geoTiang.setAttribute('position',new THREE.Float32BufferAttribute(posisiTiang,3));
+const tiangTopo=new THREE.LineSegments(geoTiang,new THREE.LineBasicMaterial(
+ {color:0xffe9c4,transparent:true,opacity:0.4,depthWrite:false}));
+tiangTopo.renderOrder=8; tiangTopo.frustumCulled=false; grupToponimi.add(tiangTopo);
+daftar(()=>{ // posisi penanda + tiang mengikuti relief vertikal (EXAG)
+ const p=geoTiang.attributes.position;
+ titikTopo.forEach((t,i)=>{
+  const yTanah=t.dasar*EXAG,yTitik=yTanah+26;
+  t.sprite.position.set(t.x,yTitik,t.z);
+  if(t.cincin)t.cincin.position.set(t.x,yTitik,t.z);
+  p.setY(i*2,yTanah+1); p.setY(i*2+1,yTitik);
+ });
+ p.needsUpdate=true;
+});
+// legenda kategori di panel
+document.getElementById('legendaTopo').innerHTML=KATEGORI_TOPO.map(([nama,warna])=>
+ '<div class="legendaBaris"><span class="titikWarna" style="background:'+warna+
+ '"></span><span>'+nama+'</span></div>').join('');
+// lipat/buka panel legenda: desktop terbuka, mobile ringkas
+(function(){const panel=document.getElementById('panelToponimi');
+ const btn=document.getElementById('lipatTopoBtn'),panah=document.getElementById('panahTopo');
+ function atur(buka){panel.classList.toggle('terbuka',buka);
+  btn.setAttribute('aria-expanded',buka?'true':'false');
+  panah.textContent=buka?'▾':'▸';}
+ atur(innerWidth>640);
+ btn.addEventListener('click',()=>atur(!panel.classList.contains('terbuka')));
+})();
+// label nama: pool maks 14, prioritas dulu lalu terdekat titik pandang
+const MAKS_LABEL_TOPO=14, poolLabelTopo=[];
+for(let i=0;i<MAKS_LABEL_TOPO;i++){const el=document.createElement('div');
+ el.className='labelTopo'; labelLayer.appendChild(el); poolLabelTopo.push(el);}
+const vTopo=new THREE.Vector3(); let labelTopoTerakhir=0;
+function perbaruiLabelTopo(now){
+ if(now-labelTopoTerakhir<120) return; labelTopoTerakhir=now;
+ if(!labelAktif||!grupToponimi.visible){
+  poolLabelTopo.forEach(el=>el.style.opacity='0'); return;}
+ camera.getWorldDirection(vArah);
+ const calon=[];
+ for(const t of titikTopo){
+  if(t.d[2]==='Danau Lorulun') continue; // sudah ada label utama danau
+  const jarakTgt=Math.hypot(t.x-lookTarget.x,t.z-lookTarget.z);
+  if(!t.prioritas&&jarakTgt>2600) continue; // hanya sekitar titik pandang
+  vTopo.copy(t.sprite.position);
+  vKeLabel.copy(vTopo).sub(camera.position);
+  if(vKeLabel.dot(vArah)<=0) continue;
+  const jarakKam=vKeLabel.length();
+  vTopo.project(camera);
+  if(vTopo.z>1||vTopo.x<-1.02||vTopo.x>1.02||vTopo.y<-1.02||vTopo.y>1.02) continue;
+  calon.push({t,sx:(vTopo.x*0.5+0.5)*innerWidth,sy:(-vTopo.y*0.5+0.5)*innerHeight,
+   urut:t.skor*100000-Math.min(jarakTgt,9000)-jarakKam*0.05});
+ }
+ calon.sort((a,b)=>b.urut-a.urut);
+ const terpasang=[]; let dipakai=0;
+ const batas=innerWidth<640?8:MAKS_LABEL_TOPO; // HP lebih sedikit, anti sesak
+ for(const c of calon){
+  if(dipakai>=batas) break;
+  const lebar=c.t.d[2].length*6.2+18;
+  // titik prioritas bergerombol (SMA/Sma/Gapura/Drainase di ujung SE):
+  // geser label vertikal bertumpuk, jangan dibuang
+  const geserY=c.t.prioritas?[0,-27,27,-54,54,-81]:[0];
+  let kotak=null,dyPakai=0;
+  for(const dy of geserY){
+   const k={x1:c.sx-lebar/2,x2:c.sx+lebar/2,y1:c.sy-40+dy,y2:c.sy-8+dy};
+   if(!terpasang.some(o=>k.x1<o.x2&&k.x2>o.x1&&k.y1<o.y2&&k.y2>o.y1)){
+    kotak=k; dyPakai=dy; break;}
+  }
+  if(!kotak) continue;
+  terpasang.push(kotak); c.sy+=dyPakai;
+  const el=poolLabelTopo[dipakai++];
+  el.textContent=c.t.d[2];
+  el.classList.toggle('prioritas',c.t.prioritas);
+  el.style.left=c.sx+'px'; el.style.top=c.sy+'px'; el.style.opacity='0.97';
+ }
+ for(let i=dipakai;i<poolLabelTopo.length;i++)poolLabelTopo[i].style.opacity='0';
+}
+// denyut cincin prioritas + menyala saat masuk jejak sonar pesawat
+let jejakSonarAktif=null; // {x,z,panjang,lebar,sudut} diisi perbaruiSonar
+function perbaruiPenandaTopo(now){
+ if(!grupToponimi.visible) return;
+ const denyut=kurangGerak?0:Math.sin(now*0.004)*0.12;
+ for(const t of titikTopo){
+  if(!t.prioritas) continue;
+  let kena=false;
+  if(jejakSonarAktif){
+   const dx=t.x-jejakSonarAktif.x,dz=t.z-jejakSonarAktif.z;
+   const ca=Math.cos(jejakSonarAktif.sudut),sa=Math.sin(jejakSonarAktif.sudut);
+   const u=dx*ca-dz*sa,v=dx*sa+dz*ca; // ke sumbu elips (panjang, lebar)
+   kena=(u*u)/(jejakSonarAktif.panjang**2)+(v*v)/(jejakSonarAktif.lebar**2)<=1;
+  }
+  const skala=(kena?86:58)*(1+denyut);
+  t.cincin.scale.set(skala,skala,1);
+  t.cincin.material.opacity=kena?1:0.85;
+  t.cincin.material.color.set(kena?0xffd23c:0xff5a3c);
+  const s=kena?46:34; t.sprite.scale.set(s,s,1);
+ }
+}
+// ketuk titik di mode bebas -> kartu info atribut
+const kartuTopo=document.getElementById('kartuTopo');
+document.getElementById('tutupKartuTopo').addEventListener('click',
+ ()=>kartuTopo.style.display='none');
+let tekanAwal=null;
+renderer.domElement.addEventListener('pointerdown',e=>{
+ tekanAwal={x:e.clientX,y:e.clientY};});
+renderer.domElement.addEventListener('pointerup',e=>{
+ if(!tekanAwal||modeTur||introAktif||!grupToponimi.visible){tekanAwal=null;return;}
+ const geser=Math.hypot(e.clientX-tekanAwal.x,e.clientY-tekanAwal.y);
+ tekanAwal=null;
+ if(geser>6) return; // itu gerakan putar kamera, bukan ketukan
+ let terbaik=null,jarakTerbaik=30; // ambang 30 px layar
+ for(const t of titikTopo){
+  vTopo.copy(t.sprite.position).project(camera);
+  if(vTopo.z>1) continue;
+  const sx=(vTopo.x*0.5+0.5)*innerWidth,sy=(-vTopo.y*0.5+0.5)*innerHeight;
+  const j=Math.hypot(sx-e.clientX,sy-e.clientY);
+  if(j<jarakTerbaik){jarakTerbaik=j;terbaik=t;}
+ }
+ if(!terbaik){kartuTopo.style.display='none';return;}
+ const[, ,nama,jenis,kegiatan,desa,kkop,kebising]=terbaik.d;
+ document.getElementById('kartuJudul').textContent=nama||'(tanpa nama)';
+ document.getElementById('kartuIsi').innerHTML=
+  '<p><b>Kategori:</b> '+jenis+(kegiatan?' · '+kegiatan:'')+'</p>'+
+  '<p><b>Desa:</b> '+(desa||'tidak tercatat')+'</p>'+
+  '<p><b>Zona KKOP:</b> '+(NAMA_KKOP[kkop]??kkop)+'</p>'+
+  '<p><b>Zona kebisingan:</b> '+(kebising||'di luar kontur 70 WECPNL')+'</p>'+
+  (terbaik.prioritas?'<p><b>⚠ Fasilitas terdampak</b> — prioritas perhatian RDTR.</p>':'');
+ kartuTopo.style.display='block';
+});
+
 // ---- awan lembut melayang ----
 function teksturAwan(){
  const c=document.createElement('canvas'); c.width=256; c.height=128;
@@ -989,7 +1224,7 @@ function terapkanPose(pose,now){
 function perbaruiSonar(pose){
  const aktif=animPesawat.sonar&&!!animPesawat.mode;
  grupSonar.visible=aktif;
- if(!aktif) return;
+ if(!aktif){jejakSonarAktif=null; return;}
  // cincin mengembang dari pesawat, fase dari waktu animasi (beku saat jeda)
  for(let k=0;k<cincinSonar.length;k++){
   const f=((animPesawat.waktu/2.4)+k/cincinSonar.length)%1;
@@ -1010,6 +1245,9 @@ function perbaruiSonar(pose){
   elips.scale.set(panjang*elips.userData.skala,panjang*0.46*elips.userData.skala,1);
   elips.material.opacity=elips.userData.opas*(0.4+0.6*pose.daya)*(modeMalam?1.25:1);
  }
+ // jejak untuk highlight titik toponimi prioritas yang terkena sonar
+ jejakSonarAktif={x:pusatJejak.x,z:pusatJejak.z,panjang:panjang,lebar:panjang*0.46,
+  sudut:ang+pose.yaw};
 }
 function poseParkir(){return {s:-1080,tinggi:4.5,samping:0,pitch:0,roll:0,yaw:0,
  daya:0,fase:'Pesawat parkir di ujung runway 11'};}
@@ -1078,6 +1316,7 @@ pasangToggle(jalanBtn,grupJalan,'Jaringan jalan');
 pasangToggle(airBtn,grupAir,'Sungai & danau');
 pasangToggle(pohonBtn,grupPohon,'Pepohonan');
 pasangToggle(konturBtn,grupKontur,'Kontur ketinggian'); // default tampil
+pasangToggle(document.getElementById('toponimiBtn'),grupToponimi,'Titik toponimi'); // default tampil
 const PILIHAN_EXAG=[1,1.5,2]; let indeksExag=0;
 exagBtn.addEventListener('click',()=>{
  indeksExag=(indeksExag+1)%PILIHAN_EXAG.length;
@@ -1117,6 +1356,7 @@ function selesaiIntro(){
  lookTarget.set(...TITIK[0].tgt); lookTarget.y*=EXAG; camera.lookAt(lookTarget);
  skipBtn.style.display='none';
  document.getElementById('kontrol').style.display='flex';
+ document.getElementById('panelToponimi').style.display='block';
  document.getElementById('kompas').style.display='flex';
  document.getElementById('skala').style.display='block';
  panel.style.display='block'; hint.style.display='block';
@@ -1231,7 +1471,9 @@ renderer.setAnimationLoop((now)=>{
    matBatang.opacity=jendelaMenyala; matTajuk.opacity=jendelaMenyala;}
   perbaruiKompasSkala(now);
   perbaruiLabel();
-  gerakkanPesawat(now,dt); // animasi hanya jalan atas perintah tombol
+  perbaruiLabelTopo(now);
+  gerakkanPesawat(now,dt);
+  perbaruiPenandaTopo(now); // animasi hanya jalan atas perintah tombol
   if(!kurangGerak){
    for(const a of awan){a.position.x+=a.userData.kecepatan*dt;
     if(a.position.x>11000) a.position.x=-11000;}
