@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Scene 3D Kawasan Mathilda Batlayeri — v10 Kontur, Pesawat & Sonar Kebisingan</title>
+<title>Scene 3D Kawasan Mathilda Batlayeri — v10.1 Kontur, Pesawat & Sonar Kebisingan</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;height:620vh;background:#1c2a3a}
@@ -32,8 +32,9 @@ canvas{position:fixed;inset:0;z-index:0;display:block;touch-action:pan-y}
 #hint{position:fixed;bottom:44px;left:50%;transform:translateX(-50%);display:none;padding:6px 12px;border-radius:999px;font-size:12px;color:#ffe9c4;white-space:nowrap}
 #hint .panah{display:inline-block;animation:turun 1.6s ease-in-out infinite}
 @keyframes turun{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
-#panelPesawat{position:fixed;right:12px;bottom:96px;width:196px;padding:9px 10px;display:none;flex-direction:column;gap:6px}
-#panelPesawat .judulPesawat{font-size:11px;font-weight:700;letter-spacing:.08em;color:#f0c078}
+#panelPesawat{position:fixed;right:12px;bottom:96px;width:196px;padding:9px 10px;display:flex;flex-direction:column;gap:6px}
+#panelPesawat .judulPesawat{font-size:11px;font-weight:700;letter-spacing:.08em;color:#f0c078;background:none;border:0;padding:2px 0;margin:0;text-align:left;cursor:pointer;font-family:inherit;width:100%}
+#panelPesawat .judulPesawat .panahLipat{float:right;color:#ffe9c4}
 #panelPesawat .barisTombol{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 #panelPesawat .tombol{padding:7px 4px;font-size:11.5px;min-height:34px;white-space:normal;line-height:1.15}
 #statusPesawat{font-size:11px;color:#ffe9c4;min-height:14px}
@@ -60,18 +61,21 @@ canvas{position:fixed;inset:0;z-index:0;display:block;touch-action:pan-y}
  #kontrol{top:8px;right:8px;gap:4px;max-width:44vw}
  .tombol{font-size:10.5px;padding:4px 8px;line-height:1.25}
  #skipBtn{right:8px;bottom:82px}
- #hint{left:auto;right:8px;transform:none;bottom:82px;font-size:10px;padding:4px 9px;max-width:46vw;white-space:normal;text-align:center;line-height:1.3}
+ #hint{left:8px;right:auto;transform:none;top:96px;bottom:auto;font-size:10px;padding:4px 9px;max-width:52vw;white-space:normal;text-align:center;line-height:1.3}
  #dots{right:6px;top:54%;gap:6px}
  #dots span{width:6px;height:6px}
  #kompas{width:30px;height:30px;right:8px;bottom:38px}
  #kompas .jarum span{font-size:10px}
- #skala{right:44px;bottom:38px;font-size:9.5px;padding:3px 6px 5px}
+ #skala{left:8px;right:auto;top:134px;bottom:auto;font-size:9.5px;padding:3px 6px 5px}
  .labelPill{font-size:10.5px;padding:3px 8px 3px 17px}
  .labelPill::before{left:7px;width:5px;height:5px;margin-top:-2.5px}
  #kredit{font-size:9px;bottom:6px;text-align:left;padding:0 96px 0 10px}
- #panelPesawat{right:8px;bottom:88px;width:162px;padding:7px 8px;gap:5px}
+ #panelPesawat{right:8px;top:238px;bottom:auto;width:162px;padding:7px 8px;gap:5px}
  #dots{right:178px}
- #panelPesawat .tombol{font-size:11px;min-height:32px;padding:6px 3px}
+ #panelPesawat .tombol{font-size:11px;min-height:36px;padding:6px 3px}
+ #panelPesawat .judulPesawat{min-height:36px;display:flex;align-items:center;justify-content:space-between}
+ #panelPesawat:not(.terbuka) .ekstra,#panelPesawat:not(.terbuka) #statusPesawat,#panelPesawat:not(.terbuka) #legendaSonar{display:none}
+ #panelPesawat.terbuka{max-height:max(160px,calc(68vh - 284px));overflow-y:auto}
  #legendaSonar{font-size:9px}
 }
 @media (prefers-reduced-motion:reduce){#hint .panah{animation:none}#panel.ganti{animation:none}.labelPill{transition:none}}
@@ -97,14 +101,14 @@ canvas{position:fixed;inset:0;z-index:0;display:block;touch-action:pan-y}
 <div id="skala" class="glass"><div id="skalaTeks">500 m</div><div class="batang" id="skalaBatang" style="width:120px"></div></div>
 <div id="hint" class="glass">Geser / gulir <span class="panah">↓</span> untuk melanjutkan tur</div>
 <div id="panelPesawat" class="glass">
- <div class="judulPesawat">✈ PESAWAT &amp; SONAR</div>
+ <button type="button" class="judulPesawat" id="lipatPesawatBtn" aria-expanded="false" title="Ketuk untuk membuka/menutup kontrol lengkap"><span>✈ PESAWAT &amp; SONAR</span><span class="panahLipat" id="panahLipat">▸</span></button>
  <div class="barisTombol">
   <button id="lepasBtn" class="tombol">Lepas landas</button>
   <button id="mendaratBtn" class="tombol">Mendarat</button>
-  <button id="jedaBtn" class="tombol">Jeda</button>
-  <button id="cepatBtn" class="tombol">Kecepatan: 1×</button>
-  <button id="ikutBtn" class="tombol">Ikuti: mati</button>
-  <button id="sonarBtn" class="tombol">Sonar: tampil</button>
+  <button id="jedaBtn" class="tombol ekstra">Jeda</button>
+  <button id="cepatBtn" class="tombol ekstra">Kecepatan: 1×</button>
+  <button id="ikutBtn" class="tombol ekstra">Ikuti: mati</button>
+  <button id="sonarBtn" class="tombol ekstra">Sonar: tampil</button>
  </div>
  <div id="statusPesawat">Pesawat parkir di ujung runway 11</div>
  <div id="legendaSonar">Jejak tanah: dekat → jauh<div class="gradasi"></div>Ilustrasi jangkauan kebisingan — skematis, bukan kontur WECPNL/LAmax resmi.</div>
@@ -1011,11 +1015,11 @@ function poseParkir(){return {s:-1080,tinggi:4.5,samping:0,pitch:0,roll:0,yaw:0,
 // ---- tur scroll 6 titik ----
 const TITIK=[
  {pos:[2600,2350,3200],tgt:[0,140,0],judul:'1. Ikhtisar kawasan',teks:'Kawasan sekitar Bandara Mathilda Batlayeri, Saumlaki, pada cahaya sore — kini di atas terrain asli dari DEMNAS BIG tile 2808-22 (resolusi sumber ±8,3 m, disampel ke grid scene ±59 m). Elevasi kawasan 0–196 m: perbukitan, lembah, pantai, dan Danau Lorulun di utara runway terbaca morfologinya. Garis cokelat di terrain adalah kontur ketinggian dari grid DEMNAS yang sama: minor tiap 10 m, indeks lebih jelas tiap 50 m berlabel elevasi. Terrain dan konturnya untuk visual morfologi, bukan peta kontur resmi atau analisis teknis KKOP. Gulir ke bawah untuk terbang mendekat.'},
- {pos:[300,665,250],tgt:[-880,144,-1132],judul:'2. Runway 11/29',teks:'Landasan pacu sepanjang 2.300 m dan lebar 45 m, membentang barat laut–tenggara di elevasi bandara ±144 m (median DEMNAS di sumbu runway; terrain asli di sumbu itu 127–161 m, jadi strip dan apron diratakan dengan transisi cut-and-fill halus). Di utara runway tampak Danau Lorulun pada level air ±140 m. Panel kanan bawah bisa menjalankan pesawat generik lepas landas atau mendarat, lengkap dengan ilustrasi sonar kebisingan skematis.'},
+ {pos:[300,665,250],tgt:[-880,144,-1132],judul:'2. Runway 11/29',teks:'Landasan pacu sepanjang 2.300 m dan lebar 45 m, membentang barat laut–tenggara di elevasi bandara ±144 m (median DEMNAS di sumbu runway; terrain asli di sumbu itu 127–161 m, jadi strip dan apron diratakan dengan transisi cut-and-fill halus). Di utara runway tampak Danau Lorulun pada level air ±140 m. Panel Pesawat & Sonar bisa menjalankan pesawat generik lepas landas atau mendarat, lengkap dengan ilustrasi sonar kebisingan skematis.'},
  {pos:[-240,645,-230],tgt:[-965,144,-956],judul:'3. Kompleks bandara',teks:'Di sisi selatan runway, 22 bangunan footprint terdekat dikelompokkan sebagai kompleks bandara — terminal dan fasilitas pendukungnya — di atas bidang apron beton, beratap biru-abu, tersambung ke jalan kolektor sekunder yang melintas di depannya. Ini pengelompokan spasial dari footprint terdekat runway, bukan data resmi gedung terminal.'},
  {pos:[500,1650,500],tgt:[-650,140,-1150],judul:'4. Jalan, sungai & danau',teks:'Jaringan jalan adalah rencana struktur jalan RDTR dari data GIS Nova sendiri — 379 ruas yang kini mengikuti undulasi terrain DEMNAS — bukan tile Google/Esri, agar sah untuk RDTR dan bebas lisensi. Danau Lorulun permukaan airnya datar di ±140 m (dasarnya di-hydro-flatten), dua sungai OSM mengikuti lembah; lebar sungai skematis.'},
  {pos:[1650,790,1950],tgt:[900,162,1100],judul:'5. Gugus permukiman',teks:'Gugus bangunan di sisi selatan kawasan, kini dengan kotak bidang tanah di bawah tiap gugus besar dan rumpun pepohonan di antaranya. Setiap rumah adalah satu footprint terdeteksi dari citra Pleiades, dibersihkan lewat validasi visual (lapisan v4.1).'},
- {pos:[6200,5350,6200],tgt:[-600,140,-600],judul:'6. Permukaan KKOP & penutup',teks:'Bidang transparan ungu adalah 7 permukaan KKOP skematis, kini relatif terhadap elevasi runway ±144 m: ancangan naik 2%, transisi 1:7, horizontal dalam 45 m, conical naik, horizontal luar 150 m. Tombol kanan atas mengatur KKOP, jalan, air, pepohonan, kontur ketinggian (10 m/50 m), mode malam, dan relief vertikal (exaggeration 1×/1,5×/2×, default 1× jujur). Mode bebas untuk memutar sendiri. Pesawat dan sonar kebisingannya juga bisa dikendalikan dari panel kanan bawah — ilustrasi skematis, bukan kontur kebisingan resmi.'}
+ {pos:[6200,5350,6200],tgt:[-600,140,-600],judul:'6. Permukaan KKOP & penutup',teks:'Bidang transparan ungu adalah 7 permukaan KKOP skematis, kini relatif terhadap elevasi runway ±144 m: ancangan naik 2%, transisi 1:7, horizontal dalam 45 m, conical naik, horizontal luar 150 m. Tombol kanan atas mengatur KKOP, jalan, air, pepohonan, kontur ketinggian (10 m/50 m), mode malam, dan relief vertikal (exaggeration 1×/1,5×/2×, default 1× jujur). Mode bebas untuk memutar sendiri. Pesawat dan sonar kebisingannya juga bisa dikendalikan dari panel Pesawat & Sonar — ilustrasi skematis, bukan kontur kebisingan resmi.'}
 ];
 let modeTur=true;
 const panel=document.getElementById('panel'),
@@ -1116,7 +1120,6 @@ function selesaiIntro(){
  panel.style.display='block'; hint.style.display='block';
  document.getElementById('dots').style.display='flex';
  grupKKOP.visible=true; labelAktif=true; pesawat.visible=true;
- document.getElementById('panelPesawat').style.display='flex';
  document.body.style.overflow=''; scrollTo(0,0);
 }
 skipBtn.addEventListener('click',selesaiIntro);
@@ -1138,10 +1141,17 @@ function animasiIntro(now){
 // ---- pesawat terkendali pengguna + sonar (v10) ----
 const statusPesawat=document.getElementById('statusPesawat');
 function mulaiAnimasiPesawat(mode){
+ if(introAktif) selesaiIntro();
  animPesawat.mode=mode; animPesawat.t=0; animPesawat.jeda=false; animPesawat.waktu=0;
  document.getElementById('jedaBtn').textContent='Jeda';
  pesawat.visible=true;
 }
+document.getElementById('lipatPesawatBtn').addEventListener('click',()=>{
+ const pp=document.getElementById('panelPesawat');
+ const terbuka=pp.classList.toggle('terbuka');
+ document.getElementById('lipatPesawatBtn').setAttribute('aria-expanded',terbuka?'true':'false');
+ document.getElementById('panahLipat').textContent=terbuka?'▾':'▸';
+});
 document.getElementById('lepasBtn').addEventListener('click',()=>mulaiAnimasiPesawat('lepas'));
 document.getElementById('mendaratBtn').addEventListener('click',()=>mulaiAnimasiPesawat('mendarat'));
 document.getElementById('jedaBtn').addEventListener('click',e=>{
@@ -1200,7 +1210,7 @@ function perbaruiKompasSkala(now){
  const meterPerPiksel=2*jarak*Math.tan(camera.fov*Math.PI/360)/innerHeight;
  for(const calon of [1000,500,200,100,50]){
   const lebar=calon/meterPerPiksel;
-  if(lebar<=170){skalaBatang.style.width=Math.max(28,lebar)+'px';
+  if(lebar<=(innerWidth<=640?84:170)){skalaBatang.style.width=Math.max(28,lebar)+'px';
    skalaTeks.textContent=calon>=1000?'1 km':calon+' m'; break;}
  }
 }
