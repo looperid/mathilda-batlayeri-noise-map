@@ -1,9 +1,10 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Scene 3D Kawasan Mathilda Batlayeri — v7 Label & UI Diperbaiki</title>
+<title>Scene 3D Kawasan Mathilda Batlayeri — v8 Sentuh HP Diperbaiki</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;height:620vh;background:#1c2a3a}
-canvas{position:fixed;inset:0;z-index:0;display:block}
+canvas{position:fixed;inset:0;z-index:0;display:block;touch-action:pan-y}
+#ui,#panel{touch-action:pan-y}
 #ui,#panel,#kredit,#kontrol,#skipBtn,#hint,#dots,#kompas,#skala{z-index:2}
 .glass{background:rgba(12,18,28,.58);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,205,140,.35);border-radius:14px;color:#f5ead9;box-shadow:0 8px 28px rgba(0,0,0,.35)}
 #ui{position:fixed;top:12px;left:12px;max-width:min(340px,calc(100vw - 24px));padding:10px 14px 9px}
@@ -45,7 +46,7 @@ canvas{position:fixed;inset:0;z-index:0;display:block}
  #panel p{font-size:12px;line-height:1.45}
  #kontrol{top:10px;right:10px;gap:5px}
  .tombol{font-size:11.5px;padding:5px 9px}
- #hint{display:none!important}
+ #hint{left:auto;right:10px;transform:none;bottom:84px;font-size:11px;padding:5px 10px}
  #kompas{width:32px;height:32px;right:10px;bottom:40px}
  #skala{right:50px;bottom:40px}
  .labelPill{font-size:11px;padding:3px 9px 3px 18px}
@@ -71,7 +72,7 @@ canvas{position:fixed;inset:0;z-index:0;display:block}
 </div>
 <div id="kompas" class="glass"><div class="jarum" id="jarumKompas"><span>U</span></div><div class="tengah"></div></div>
 <div id="skala" class="glass"><div id="skalaTeks">500 m</div><div class="batang" id="skalaBatang" style="width:120px"></div></div>
-<div id="hint" class="glass">Gulir ke bawah <span class="panah">↓</span> untuk melanjutkan tur</div>
+<div id="hint" class="glass">Geser / gulir <span class="panah">↓</span> untuk melanjutkan tur</div>
 <div id="kredit">Aplikasi ini dibuat oleh Nova Teddy C (087741406981)</div>
 <script type="module">
 import * as THREE from 'three';
@@ -119,6 +120,10 @@ document.body.appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.maxPolarAngle=Math.PI/2.05; controls.minDistance=120; controls.maxDistance=17000;
 controls.enableDamping=true; controls.enabled=false;
+// OrbitControls memasang touch-action:none pada canvas; di mode tur sentuhan
+// vertikal harus menggulir halaman (HP), jadi kembalikan ke pan-y.
+// Mode bebas memasang none lagi agar putar/cubit bekerja penuh.
+renderer.domElement.style.touchAction='pan-y';
 
 // ---- langit gradien golden hour + pijar matahari ----
 const arahMatahari=new THREE.Vector3(-0.82,0.34,-0.24).normalize();
@@ -826,6 +831,7 @@ function kameraTur(){
 }
 modeBtn.addEventListener('click',()=>{
  modeTur=!modeTur; controls.enabled=!modeTur;
+ renderer.domElement.style.touchAction=modeTur?'pan-y':'none';
  document.body.style.overflow=modeTur?'':'hidden';
  panel.style.display=modeTur?'block':'none';
  document.getElementById('dots').style.display=modeTur?'flex':'none';
