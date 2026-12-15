@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Scene 3D Kawasan Mathilda Batlayeri — v10.3 Kontur, Pesawat & Sonar Kebisingan</title>
+<title>Scene 3D Kawasan Mathilda Batlayeri — v10.4 Kontur, Pesawat & Sonar Kebisingan</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;height:620vh;background:#1c2a3a}
@@ -38,6 +38,7 @@ canvas{position:fixed;inset:0;z-index:0;display:block;touch-action:pan-y}
 #panelPesawat .judulPesawat .panahLipat{float:right;color:#ffe9c4}
 #panelPesawat .barisTombol{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 #panelPesawat .tombol{padding:7px 4px;font-size:11.5px;min-height:34px;white-space:normal;line-height:1.15}
+#panelPesawat:not(.terbuka) .ekstra,#panelPesawat:not(.terbuka) #statusPesawat,#panelPesawat:not(.terbuka) #legendaSonar{display:none}
 #statusPesawat{font-size:11px;color:#ffe9c4;min-height:14px}
 #legendaSonar{font-size:9.5px;line-height:1.35;color:#e8dcc6}
 #legendaSonar .gradasi{height:6px;border-radius:3px;margin:3px 0;background:linear-gradient(90deg,rgba(255,90,40,.85),rgba(255,150,50,.7),rgba(255,210,90,.55))}
@@ -75,7 +76,6 @@ canvas{position:fixed;inset:0;z-index:0;display:block;touch-action:pan-y}
  #dots{right:178px}
  #panelPesawat .tombol{font-size:11px;min-height:36px;padding:6px 3px}
  #panelPesawat .judulPesawat{min-height:36px;display:flex;align-items:center;justify-content:space-between}
- #panelPesawat:not(.terbuka) .ekstra,#panelPesawat:not(.terbuka) #statusPesawat,#panelPesawat:not(.terbuka) #legendaSonar{display:none}
  #panelPesawat.terbuka{max-height:max(160px,calc(68vh - 284px));overflow-y:auto}
  #legendaSonar{font-size:9px}
 }
@@ -114,6 +114,7 @@ canvas{position:fixed;inset:0;z-index:0;display:block;touch-action:pan-y}
  <div id="statusPesawat">Pesawat parkir di ujung runway 11</div>
  <div id="legendaSonar">Jejak tanah: dekat → jauh<div class="gradasi"></div>Ilustrasi jangkauan kebisingan — skematis, bukan kontur WECPNL/LAmax resmi.</div>
 </div>
+<script>(function(){if(window.innerWidth>640){document.getElementById('panelPesawat').classList.add('terbuka');document.getElementById('lipatPesawatBtn').setAttribute('aria-expanded','true');document.getElementById('panahLipat').textContent='▾';}})();</script>
 <div id="kredit">Aplikasi ini dibuat oleh Nova Teddy C (087741406981)</div>
 <script type="module">
 import * as THREE from 'three';
