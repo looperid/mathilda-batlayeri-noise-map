@@ -1,11 +1,11 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Scene 3D Kawasan Mathilda Batlayeri — v9 Tampilan Mobile Diperbaiki</title>
+<title>Scene 3D Kawasan Mathilda Batlayeri — v10 Kontur, Pesawat & Sonar Kebisingan</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;height:620vh;background:#1c2a3a}
 canvas{position:fixed;inset:0;z-index:0;display:block;touch-action:pan-y}
 #ui,#panel{touch-action:pan-y}
-#ui,#panel,#kredit,#kontrol,#skipBtn,#hint,#dots,#kompas,#skala{z-index:2}
+#ui,#panel,#kredit,#kontrol,#skipBtn,#hint,#dots,#kompas,#skala,#panelPesawat{z-index:2}
 .glass{background:rgba(12,18,28,.58);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,205,140,.35);border-radius:14px;color:#f5ead9;box-shadow:0 8px 28px rgba(0,0,0,.35)}
 #ui{position:fixed;top:12px;left:12px;max-width:min(340px,calc(100vw - 24px));padding:10px 14px 9px}
 #ui .eyebrow{font-size:9.5px;letter-spacing:.26em;color:#f0c078;font-weight:600}
@@ -16,7 +16,7 @@ canvas{position:fixed;inset:0;z-index:0;display:block;touch-action:pan-y}
 #panel p{margin:0;font-size:13px;line-height:1.5;color:#f3ead8}
 #panel.ganti{animation:masuk .45s ease}
 @keyframes masuk{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-#dots{position:fixed;right:10px;top:58%;transform:translateY(-50%);display:none;flex-direction:column;gap:8px}
+#dots{position:fixed;right:228px;top:58%;transform:translateY(-50%);display:none;flex-direction:column;gap:8px}
 #dots span{width:7px;height:7px;border-radius:50%;background:rgba(255,240,214,.35);border:1px solid rgba(255,205,140,.6);transition:all .3s}
 #dots span.aktif{background:#f0c078;transform:scale(1.45);box-shadow:0 0 10px rgba(240,192,120,.9)}
 #kontrol{position:fixed;top:12px;right:12px;display:none;flex-direction:column;align-items:flex-end;gap:6px}
@@ -32,11 +32,20 @@ canvas{position:fixed;inset:0;z-index:0;display:block;touch-action:pan-y}
 #hint{position:fixed;bottom:44px;left:50%;transform:translateX(-50%);display:none;padding:6px 12px;border-radius:999px;font-size:12px;color:#ffe9c4;white-space:nowrap}
 #hint .panah{display:inline-block;animation:turun 1.6s ease-in-out infinite}
 @keyframes turun{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+#panelPesawat{position:fixed;right:12px;bottom:96px;width:196px;padding:9px 10px;display:none;flex-direction:column;gap:6px}
+#panelPesawat .judulPesawat{font-size:11px;font-weight:700;letter-spacing:.08em;color:#f0c078}
+#panelPesawat .barisTombol{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#panelPesawat .tombol{padding:7px 4px;font-size:11.5px;min-height:34px;white-space:normal;line-height:1.15}
+#statusPesawat{font-size:11px;color:#ffe9c4;min-height:14px}
+#legendaSonar{font-size:9.5px;line-height:1.35;color:#e8dcc6}
+#legendaSonar .gradasi{height:6px;border-radius:3px;margin:3px 0;background:linear-gradient(90deg,rgba(255,90,40,.85),rgba(255,150,50,.7),rgba(255,210,90,.55))}
 #kredit{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:10.5px;color:#f5ead9;text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none;padding:0 10px}
 /* label melayang: pill HTML berukuran layar konstan, diproyeksikan tiap frame */
 #labelLayer{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .labelPill{position:absolute;left:0;top:0;transform:translate(-50%,calc(-100% - 11px));padding:4px 11px 4px 21px;border-radius:999px;border:1px solid rgba(240,192,120,.75);background:rgba(12,18,28,.66);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff7ea;font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:12.5px;line-height:1.25;white-space:nowrap;opacity:0;transition:opacity .25s;will-change:left,top,opacity}
 .labelPill::before{content:"";position:absolute;left:8px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#f0c078}
+.labelPill.kontur{font-size:10px;padding:2px 7px;background:rgba(58,38,20,.72);border-color:rgba(255,233,196,.55);font-family:system-ui,sans-serif;letter-spacing:.02em}
+.labelPill.kontur::before{display:none}
 .labelPill::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:11px;background:rgba(240,192,120,.8)}
 @media (max-width:640px){
  /* tata letak mobile: judul ramping kiri, tombol kecil kanan,
@@ -60,12 +69,16 @@ canvas{position:fixed;inset:0;z-index:0;display:block;touch-action:pan-y}
  .labelPill{font-size:10.5px;padding:3px 8px 3px 17px}
  .labelPill::before{left:7px;width:5px;height:5px;margin-top:-2.5px}
  #kredit{font-size:9px;bottom:6px;text-align:left;padding:0 96px 0 10px}
+ #panelPesawat{right:8px;bottom:88px;width:162px;padding:7px 8px;gap:5px}
+ #dots{right:178px}
+ #panelPesawat .tombol{font-size:11px;min-height:32px;padding:6px 3px}
+ #legendaSonar{font-size:9px}
 }
 @media (prefers-reduced-motion:reduce){#hint .panah{animation:none}#panel.ganti{animation:none}.labelPill{transition:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script></head>
 <body>
-<div id="ui" class="glass"><div class="eyebrow">SAUMLAKI · KEPULAUAN TANIMBAR</div><h1>Kawasan Bandara Mathilda Batlayeri</h1><p>Tur scroll saat golden hour di atas terrain asli DEMNAS BIG: jaringan jalan rencana RDTR, Danau Lorulun, kompleks bandara, dan pepohonan mengikuti morfologi kawasan.</p></div>
+<div id="ui" class="glass"><div class="eyebrow">SAUMLAKI · KEPULAUAN TANIMBAR</div><h1>Kawasan Bandara Mathilda Batlayeri</h1><p>Tur scroll saat golden hour di atas terrain asli DEMNAS BIG: jaringan jalan rencana RDTR, Danau Lorulun, kompleks bandara, dan pepohonan mengikuti morfologi kawasan. Garis kontur ketinggian tiap 10 m (indeks 50 m) memperlihatkan bentukan reliefnya.</p></div>
 <div id="panel" class="glass"><h2 id="panelJudul"></h2><p id="panelTeks"></p></div>
 <div id="dots"><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <div id="labelLayer"></div>
@@ -76,12 +89,26 @@ canvas{position:fixed;inset:0;z-index:0;display:block;touch-action:pan-y}
 <button id="jalanBtn" class="tombol">Jaringan jalan: tampil</button>
 <button id="airBtn" class="tombol">Sungai &amp; danau: tampil</button>
 <button id="pohonBtn" class="tombol">Pepohonan: tampil</button>
+<button id="konturBtn" class="tombol">Kontur ketinggian: tampil</button>
 <button id="malamBtn" class="tombol">Mode malam</button>
 <button id="exagBtn" class="tombol">Relief vertikal: 1×</button>
 </div>
 <div id="kompas" class="glass"><div class="jarum" id="jarumKompas"><span>U</span></div><div class="tengah"></div></div>
 <div id="skala" class="glass"><div id="skalaTeks">500 m</div><div class="batang" id="skalaBatang" style="width:120px"></div></div>
 <div id="hint" class="glass">Geser / gulir <span class="panah">↓</span> untuk melanjutkan tur</div>
+<div id="panelPesawat" class="glass">
+ <div class="judulPesawat">✈ PESAWAT &amp; SONAR</div>
+ <div class="barisTombol">
+  <button id="lepasBtn" class="tombol">Lepas landas</button>
+  <button id="mendaratBtn" class="tombol">Mendarat</button>
+  <button id="jedaBtn" class="tombol">Jeda</button>
+  <button id="cepatBtn" class="tombol">Kecepatan: 1×</button>
+  <button id="ikutBtn" class="tombol">Ikuti: mati</button>
+  <button id="sonarBtn" class="tombol">Sonar: tampil</button>
+ </div>
+ <div id="statusPesawat">Pesawat parkir di ujung runway 11</div>
+ <div id="legendaSonar">Jejak tanah: dekat → jauh<div class="gradasi"></div>Ilustrasi jangkauan kebisingan — skematis, bukan kontur WECPNL/LAmax resmi.</div>
+</div>
 <div id="kredit">Aplikasi ini dibuat oleh Nova Teddy C (087741406981)</div>
 <script type="module">
 import * as THREE from 'three';
@@ -266,6 +293,75 @@ daftar(()=>{ // pasang ketinggian terrain (ikut EXAG)
  for(let k=0;k<p.count;k++) p.setY(k,tinggiXZ(p.getX(k),p.getZ(k)));
  p.needsUpdate=true; tanahGeo.computeVertexNormals();
 });
+
+// ---- garis kontur ketinggian (v10) dari grid DEMNAS yang sama ----
+// Marching squares per level di grid 256x256: minor tiap 10 m, indeks tiap
+// 50 m (50/100/150). Satu LineSegments per kelas agar ringan di HP. Warna
+// cokelat gelap semi-transparan terbaca di atas terrain hijau-krem golden
+// hour tanpa menutupi jalan/bangunan; mode malam diganti krem terang di
+// handler malamBtn. Garis ditaruh 1,4 m (minor) / 1,8 m (indeks) di atas
+// permukaan levelnya agar tidak z-fighting dengan mesh terrain, dan grup
+// diskalakan EXAG agar mengikuti relief 1x/1,5x/2x persis seperti terrain.
+// KONTOUR-MULAI (fungsi murni, diuji terpisah dengan grid kecil)
+function marchingSquares(grid,n,ext,level){
+ const segmen=[], langkah=ext/(n-1), x0=-ext/2, y0=-ext/2;
+ const titikTepi=(xa,ya,va,xb,yb,vb)=>{
+  const t=vb===va?0.5:(level-va)/(vb-va);
+  return [xa+(xb-xa)*t, ya+(yb-ya)*t];
+ };
+ for(let j=0;j<n-1;j++) for(let i=0;i<n-1;i++){
+  const v=[grid[j*n+i],grid[j*n+i+1],grid[(j+1)*n+i+1],grid[(j+1)*n+i]];
+  let kasus=0; for(let k=0;k<4;k++) if(v[k]>=level) kasus|=1<<k;
+  if(kasus===0||kasus===15) continue;
+  const xa=x0+i*langkah, xb=xa+langkah, ya=y0+j*langkah, yb=ya+langkah;
+  // tepi searah jarum jam: 0 bawah, 1 kanan, 2 atas, 3 kiri
+  const tepi=[
+   [xa,ya,v[0],xb,ya,v[1]],[xb,ya,v[1],xb,yb,v[2]],
+   [xa,yb,v[3],xb,yb,v[2]],[xa,ya,v[0],xa,yb,v[3]]];
+  const potong=[];
+  for(let e=0;e<4;e++){
+   const t=tepi[e];
+   if((t[2]<level)!==(t[5]<level)) potong.push([e,titikTepi(...t)]);
+  }
+  if(potong.length===2){
+   segmen.push([potong[0][1][0],potong[0][1][1],potong[1][1][0],potong[1][1][1]]);
+  }else if(potong.length===4){
+   // saddle: pasangan ditentukan nilai tengah sel agar topologi benar
+   const tengah=(v[0]+v[1]+v[2]+v[3])/4;
+   const pasanganA=[[0,1],[2,3]], pasanganB=[[3,0],[1,2]];
+   const pasangan=((kasus===5)===(tengah>=level))?pasanganA:pasanganB;
+   const perTepi={}; for(const [e,pt] of potong) perTepi[e]=pt;
+   for(const [e1,e2] of pasangan)
+    segmen.push([perTepi[e1][0],perTepi[e1][1],perTepi[e2][0],perTepi[e2][1]]);
+  }
+ }
+ return segmen; // [x1,yUtara1,x2,yUtara2] koordinat lokal
+}
+// KONTOUR-SELESAI
+const grupKontur=new THREE.Group(); scene.add(grupKontur);
+const matKonturMinor=new THREE.LineBasicMaterial({color:0x6b4423,transparent:true,
+ opacity:0.30,depthWrite:false});
+const matKonturIndeks=new THREE.LineBasicMaterial({color:0x4a2c14,transparent:true,
+ opacity:0.62,depthWrite:false});
+function bangunKontur(levels,mat,offset,renderOrder){
+ const posisi=[];
+ for(const level of levels)
+  for(const [x1,y1,x2,y2] of marchingSquares(demGrid,DEM.n,DEM.ext,level))
+   posisi.push(x1,level+offset,-y1,x2,level+offset,-y2);
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(posisi,3));
+ const garis=new THREE.LineSegments(geo,mat);
+ garis.renderOrder=renderOrder; garis.frustumCulled=false;
+ grupKontur.add(garis);
+ return posisi.length/6;
+}
+const LEVEL_INDEKS=[50,100,150];
+const LEVEL_MINOR=[];
+for(let l=10;l<=190;l+=10) if(l%50!==0) LEVEL_MINOR.push(l);
+grupKontur.userData={
+ minor:bangunKontur(LEVEL_MINOR,matKonturMinor,1.4,4),
+ indeks:bangunKontur(LEVEL_INDEKS,matKonturIndeks,1.8,5)};
+daftar(()=>{grupKontur.scale.y=EXAG;}); // garis ikut relief vertikal
 
 // ---- runway bermarka (tekstur canvas: garis tengah, ambang, nomor 11/29) ----
 function teksturRunway(){
@@ -683,9 +779,9 @@ const daftarLabel=[];
 let labelAktif=false, indeksTitikAktif=0;
 const ctxUkur=document.createElement('canvas').getContext('2d');
 ctxUkur.font='600 12.5px Georgia,"Times New Roman",serif';
-function buatLabel(teks,x,z,dasar,offset,kunci){
+function buatLabel(teks,x,z,dasar,offset,kunci,kelas=''){
  const el=document.createElement('div');
- el.className='labelPill'; el.textContent=teks;
+ el.className='labelPill'+(kelas?' '+kelas:''); el.textContent=teks;
  // lebar minimum = teks terukur + padding kiri/kanan + titik penanda (34 px),
  // jadi pill tidak pernah lebih sempit dari teksnya di font apa pun.
  const lebarTeks=ctxUkur.measureText(teks).width;
@@ -700,15 +796,19 @@ buatLabel('Gugus permukiman',650,1450,elevasi(650,-1450),60,'gugus');
 buatLabel('Kompleks Bandara — terminal & fasilitas',
  EXTRA.complexCenter[0],-EXTRA.complexCenter[1],DEM.elevBandara,55,'kompleks');
 buatLabel('Danau Lorulun',-427,-1480,DEM.levelDanau,40,'danau');
+// label elevasi kontur indeks: hanya 3 titik jauh dari label utama
+buatLabel('50 m',3382,-147,50,18,'kontur50','kontur');
+buatLabel('100 m',-3735,-2971,100,18,'kontur100','kontur');
+buatLabel('150 m',-1559,2971,150,18,'kontur150','kontur');
 // prioritas label per titik tur (makin besar makin dipertahankan saat bertabrakan)
 const PRIORITAS_LABEL=[
- {bandara:50,danau:40,runway:30,kompleks:20,gugus:10},
+ {bandara:50,danau:40,runway:30,kompleks:20,gugus:10,kontur50:6,kontur100:6,kontur150:6},
  {runway:50,danau:40,bandara:30,kompleks:20,gugus:0},
  {kompleks:50,danau:40,runway:20,bandara:10,gugus:0},
  {danau:50,bandara:30,runway:20,kompleks:10,gugus:0},
  {gugus:50,bandara:20,danau:10,runway:0,kompleks:0},
- {bandara:50,runway:30,danau:20,kompleks:0,gugus:0}];
-const PRIORITAS_BEBAS={bandara:50,danau:40,runway:30,kompleks:20,gugus:10};
+ {bandara:50,runway:30,danau:20,kompleks:0,gugus:0,kontur50:6,kontur100:6,kontur150:6}];
+const PRIORITAS_BEBAS={bandara:50,danau:40,runway:30,kompleks:20,gugus:10,kontur50:6,kontur100:6,kontur150:6};
 const vLabel=new THREE.Vector3(), vArah=new THREE.Vector3(), vKeLabel=new THREE.Vector3();
 function perbaruiLabel(){
  if(!labelAktif) return;
@@ -717,6 +817,7 @@ function perbaruiLabel(){
  camera.getWorldDirection(vArah);
  const calon=[];
  for(const L of daftarLabel){
+  if(L.kunci.startsWith('kontur')&&!grupKontur.visible){L.el.style.opacity='0'; continue;}
   const skor=prioritas[L.kunci]??0;
   if(skor<=0){L.el.style.opacity='0'; continue;}
   // dari sangat jauh hanya label utama yang dipertahankan
@@ -774,8 +875,8 @@ for(let k=0;k<16;k++){
 // ---- pesawat generik di ancangan akhir (final approach) ----
 const pesawat=new THREE.Group(); pesawat.visible=false; scene.add(pesawat);
 {
- const badan=new THREE.MeshStandardMaterial({color:0xf2f0ea,roughness:0.45,metalness:0.15});
- const gelap=new THREE.MeshStandardMaterial({color:0x3a4250,roughness:0.6});
+ const badan=new THREE.MeshStandardMaterial({color:0xf2f0ea,roughness:0.45,metalness:0.15,transparent:true});
+ const gelap=new THREE.MeshStandardMaterial({color:0x3a4250,roughness:0.6,transparent:true});
  const fuselage=new THREE.Mesh(new THREE.CylinderGeometry(1.35,1.1,24,14),badan);
  fuselage.rotation.z=Math.PI/2; pesawat.add(fuselage);
  const hidung=new THREE.Mesh(new THREE.SphereGeometry(1.35,14,10),badan);
@@ -791,6 +892,7 @@ const pesawat=new THREE.Group(); pesawat.visible=false; scene.add(pesawat);
   mesin.rotation.z=Math.PI/2; mesin.position.set(1.6,-1.7,sisi*4.6); pesawat.add(mesin);
  }
  pesawat.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+ pesawat.scale.setScalar(1.6); // ±38 m agar terbaca dari jauh, generik tanpa merek
 }
 const suara=new THREE.Sprite(new THREE.SpriteMaterial({map:teksturAwanBersama,color:0xff4444,
  transparent:true,opacity:0.9,depthWrite:false}));
@@ -799,14 +901,121 @@ const lampuPendaratan=new THREE.Sprite(new THREE.SpriteMaterial({map:teksturAwan
  transparent:true,opacity:0.95,depthWrite:false}));
 lampuPendaratan.scale.set(26,26,1); lampuPendaratan.position.set(15,-0.6,0); pesawat.add(lampuPendaratan);
 
+// ---- sonar kebisingan ilustratif (v10): cincin mengembang + jejak tanah ----
+// Bukan kontur WECPNL/LAmax resmi: elips skematis membesar saat daya penuh
+// di ketinggian rendah (lepas landas), mengecil saat tinggi/mendarat.
+const grupSonar=new THREE.Group(); grupSonar.visible=false; scene.add(grupSonar);
+const cincinSonar=[];
+for(let k=0;k<5;k++){ // pool tetap, didaur ulang tiap siklus (ramah HP)
+ const cincin=new THREE.Mesh(new THREE.RingGeometry(0.93,1,64),
+  new THREE.MeshBasicMaterial({color:0xff8c42,transparent:true,opacity:0,
+   side:THREE.DoubleSide,depthWrite:false}));
+ cincin.rotation.x=-Math.PI/2; cincin.renderOrder=8; cincin.frustumCulled=false;
+ grupSonar.add(cincin); cincinSonar.push(cincin);
+}
+const jejakSonar=[];
+for(const [skala,warna,opas] of [[1,0xffd25a,0.13],[0.68,0xff9632,0.16],[0.4,0xff5a28,0.20]]){
+ const elips=new THREE.Mesh(new THREE.CircleGeometry(1,48),
+  new THREE.MeshBasicMaterial({color:warna,transparent:true,opacity:opas,
+   depthWrite:false}));
+ elips.rotation.x=-Math.PI/2; elips.renderOrder=7; elips.frustumCulled=false;
+ elips.userData={skala,opas}; grupSonar.add(elips); jejakSonar.push(elips);
+}
+const vSamping=new THREE.Vector3(-dirRunway.z,0,dirRunway.x); // tegak lurus runway, sisi selatan
+// PESAWAT-MULAI (fungsi murni pose animasi, diuji terpisah)
+// s = posisi sepanjang sumbu runway (m dari pusat, + ke tenggara/runway 11
+// berangkat), tinggi = m di atas elevasi bandara, samping = offset lateral.
+function posePesawat(mode,t){
+ const jepit=(a,b,x)=>Math.min(b,Math.max(a,x));
+ const lerp=(a,b,f)=>a+(b-a)*f;
+ const halus=f=>f*f*(3-2*f);
+ if(mode==='lepas'){
+  if(t<0.08) return {s:-1080,tinggi:4.5,samping:0,pitch:0,roll:0,yaw:0,daya:0.55,
+   fase:'Bersiap di ujung runway 11 — daya penuh'};
+  if(t<0.42){const f=(t-0.08)/0.34; // akselerasi, rotate di ujung fase
+   return {s:lerp(-1080,520,f*f*(0.55+0.45*f)),tinggi:4.5,samping:0,
+    pitch:f>0.86?(f-0.86)/0.14*0.13:0,roll:0,yaw:0,daya:1,
+    fase:f>0.86?'Rotate — hidung terangkat':'Akselerasi di runway 11'};}
+  if(t<0.58){const f=(t-0.42)/0.16; // lepas dari tanah, menanjak awal
+   return {s:lerp(520,1750,halus(f)),tinggi:lerp(4.5,120,f*f),samping:0,
+    pitch:0.13-0.04*f,roll:0,yaw:0,daya:0.92,fase:'Lepas landas — menanjak'};}
+  if(t<0.86){const f=(t-0.58)/0.28; // menanjak + berbelok menjauh ke selatan
+   return {s:lerp(1750,5400,halus(f)),tinggi:lerp(120,640,halus(f)),
+    samping:1500*f*f,pitch:0.09-0.03*f,roll:-0.16*Math.sin(f*Math.PI),
+    yaw:-0.38*halus(f),daya:0.78,fase:'Menanjak & berbelok menjauh'};}
+  const f=(t-0.86)/0.14;
+  return {s:lerp(5400,7800,f),tinggi:lerp(640,920,f),samping:1500+900*f,
+   pitch:0.05,roll:0,yaw:-0.38,daya:0.6,fase:'Menjauh di kejauhan'};
+ }
+ // mendarat: ancangan akhir glide slope ±3 derajat ke touchdown s=-800
+ if(t<0.62){const f=t/0.62;
+  return {s:lerp(-6800,-800,f),tinggi:lerp(318,4.5,f),samping:0,
+   pitch:0.035,roll:0,yaw:0,daya:0.45,fase:'Ancangan akhir runway 11'};}
+ if(t<0.7){const f=(t-0.62)/0.08;
+  return {s:lerp(-800,-320,f),tinggi:4.5,samping:0,pitch:0.05*(1-f),roll:0,
+   yaw:0,daya:0.3,fase:'Touchdown — roda menyentuh runway'};}
+ if(t<0.93){const f=(t-0.7)/0.23;
+  return {s:lerp(-320,760,1-(1-f)*(1-f)),tinggi:4.5,samping:0,pitch:0,roll:0,
+   yaw:0,daya:0.22,fase:'Deselerasi di runway'};}
+ const f=(t-0.93)/0.07;
+ return {s:lerp(760,830,halus(f)),tinggi:4.5,samping:0,pitch:0,roll:0,yaw:0,
+  daya:0.12,fase:'Berhenti di runway'};
+}
+// PESAWAT-SELESAI
+const animPesawat={mode:null,t:0,jeda:false,kecepatan:1,ikut:false,sonar:true,
+ waktu:0,durasi:26};
+const vArahPesawat=new THREE.Vector3(), vPosPesawat=new THREE.Vector3();
+function terapkanPose(pose,now){
+ pesawat.position.copy(pusatRunway).addScaledVector(dirRunway,pose.s)
+  .addScaledVector(vSamping,pose.samping);
+ pesawat.position.y=(DEM.elevBandara+pose.tinggi)*EXAG;
+ pesawat.rotation.set(0,ang+pose.yaw,0);
+ pesawat.rotateZ(pose.pitch);
+ pesawat.rotateX(pose.roll+(animPesawat.mode&&!animPesawat.jeda?Math.sin(now*0.0004)*0.02:0));
+ const kedip=(now%1100)<130?1:0.12; // suar anti-tabrakan
+ suara.material.opacity=kedip; suara.scale.setScalar(6+kedip*7);
+ // memudar saat menjauh di akhir lepas landas
+ const pudar=(animPesawat.mode==='lepas'&&animPesawat.t>0.93)
+  ?Math.max(0,1-(animPesawat.t-0.93)/0.07):1;
+ pesawat.traverse(o=>{if(o.isMesh)o.material.opacity=pudar;});
+ lampuPendaratan.material.opacity=0.95*pudar;
+}
+function perbaruiSonar(pose){
+ const aktif=animPesawat.sonar&&!!animPesawat.mode;
+ grupSonar.visible=aktif;
+ if(!aktif) return;
+ // cincin mengembang dari pesawat, fase dari waktu animasi (beku saat jeda)
+ for(let k=0;k<cincinSonar.length;k++){
+  const f=((animPesawat.waktu/2.4)+k/cincinSonar.length)%1;
+  const r=90+f*(620+420*pose.daya);
+  const cincin=cincinSonar[k];
+  cincin.position.copy(pesawat.position); cincin.scale.set(r,r,1);
+  cincin.material.opacity=(1-f)*0.5*(0.35+0.65*pose.daya);
+  cincin.material.color.set(modeMalam?0xffb35c:0xff8c42);
+ }
+ // jejak elips di tanah: besar saat daya penuh & rendah, kecil saat tinggi
+ const panjang=Math.max(340,Math.min(1500,(1500-pose.tinggi*1.15)*(0.5+0.5*pose.daya)));
+ const pusatJejak=vPosPesawat.copy(pesawat.position)
+  .addScaledVector(dirRunway,-panjang*0.18); // memanjang ke belakang lintasan
+ const tanahY=elevasi(pusatJejak.x,-pusatJejak.z)*EXAG+4;
+ for(const elips of jejakSonar){
+  elips.position.set(pusatJejak.x,tanahY,pusatJejak.z);
+  elips.rotation.z=ang+pose.yaw; // sumbu panjang sejajar arah pesawat
+  elips.scale.set(panjang*elips.userData.skala,panjang*0.46*elips.userData.skala,1);
+  elips.material.opacity=elips.userData.opas*(0.4+0.6*pose.daya)*(modeMalam?1.25:1);
+ }
+}
+function poseParkir(){return {s:-1080,tinggi:4.5,samping:0,pitch:0,roll:0,yaw:0,
+ daya:0,fase:'Pesawat parkir di ujung runway 11'};}
+
 // ---- tur scroll 6 titik ----
 const TITIK=[
- {pos:[2600,2350,3200],tgt:[0,140,0],judul:'1. Ikhtisar kawasan',teks:'Kawasan sekitar Bandara Mathilda Batlayeri, Saumlaki, pada cahaya sore — kini di atas terrain asli dari DEMNAS BIG tile 2808-22 (resolusi sumber ±8,3 m, disampel ke grid scene ±59 m). Elevasi kawasan 0–196 m: perbukitan, lembah, pantai, dan Danau Lorulun di utara runway terbaca morfologinya. Terrain ini untuk visual, bukan analisis teknis KKOP. Gulir ke bawah untuk terbang mendekat.'},
- {pos:[300,665,250],tgt:[-880,144,-1132],judul:'2. Runway 11/29',teks:'Landasan pacu sepanjang 2.300 m dan lebar 45 m, membentang barat laut–tenggara di elevasi bandara ±144 m (median DEMNAS di sumbu runway; terrain asli di sumbu itu 127–161 m, jadi strip dan apron diratakan dengan transisi cut-and-fill halus). Di utara runway tampak Danau Lorulun pada level air ±140 m.'},
+ {pos:[2600,2350,3200],tgt:[0,140,0],judul:'1. Ikhtisar kawasan',teks:'Kawasan sekitar Bandara Mathilda Batlayeri, Saumlaki, pada cahaya sore — kini di atas terrain asli dari DEMNAS BIG tile 2808-22 (resolusi sumber ±8,3 m, disampel ke grid scene ±59 m). Elevasi kawasan 0–196 m: perbukitan, lembah, pantai, dan Danau Lorulun di utara runway terbaca morfologinya. Garis cokelat di terrain adalah kontur ketinggian dari grid DEMNAS yang sama: minor tiap 10 m, indeks lebih jelas tiap 50 m berlabel elevasi. Terrain dan konturnya untuk visual morfologi, bukan peta kontur resmi atau analisis teknis KKOP. Gulir ke bawah untuk terbang mendekat.'},
+ {pos:[300,665,250],tgt:[-880,144,-1132],judul:'2. Runway 11/29',teks:'Landasan pacu sepanjang 2.300 m dan lebar 45 m, membentang barat laut–tenggara di elevasi bandara ±144 m (median DEMNAS di sumbu runway; terrain asli di sumbu itu 127–161 m, jadi strip dan apron diratakan dengan transisi cut-and-fill halus). Di utara runway tampak Danau Lorulun pada level air ±140 m. Panel kanan bawah bisa menjalankan pesawat generik lepas landas atau mendarat, lengkap dengan ilustrasi sonar kebisingan skematis.'},
  {pos:[-240,645,-230],tgt:[-965,144,-956],judul:'3. Kompleks bandara',teks:'Di sisi selatan runway, 22 bangunan footprint terdekat dikelompokkan sebagai kompleks bandara — terminal dan fasilitas pendukungnya — di atas bidang apron beton, beratap biru-abu, tersambung ke jalan kolektor sekunder yang melintas di depannya. Ini pengelompokan spasial dari footprint terdekat runway, bukan data resmi gedung terminal.'},
  {pos:[500,1650,500],tgt:[-650,140,-1150],judul:'4. Jalan, sungai & danau',teks:'Jaringan jalan adalah rencana struktur jalan RDTR dari data GIS Nova sendiri — 379 ruas yang kini mengikuti undulasi terrain DEMNAS — bukan tile Google/Esri, agar sah untuk RDTR dan bebas lisensi. Danau Lorulun permukaan airnya datar di ±140 m (dasarnya di-hydro-flatten), dua sungai OSM mengikuti lembah; lebar sungai skematis.'},
  {pos:[1650,790,1950],tgt:[900,162,1100],judul:'5. Gugus permukiman',teks:'Gugus bangunan di sisi selatan kawasan, kini dengan kotak bidang tanah di bawah tiap gugus besar dan rumpun pepohonan di antaranya. Setiap rumah adalah satu footprint terdeteksi dari citra Pleiades, dibersihkan lewat validasi visual (lapisan v4.1).'},
- {pos:[6200,5350,6200],tgt:[-600,140,-600],judul:'6. Permukaan KKOP & penutup',teks:'Bidang transparan ungu adalah 7 permukaan KKOP skematis, kini relatif terhadap elevasi runway ±144 m: ancangan naik 2%, transisi 1:7, horizontal dalam 45 m, conical naik, horizontal luar 150 m. Tombol kanan atas mengatur KKOP, jalan, air, pepohonan, mode malam, dan relief vertikal (exaggeration 1×/1,5×/2×, default 1× jujur). Mode bebas untuk memutar sendiri.'}
+ {pos:[6200,5350,6200],tgt:[-600,140,-600],judul:'6. Permukaan KKOP & penutup',teks:'Bidang transparan ungu adalah 7 permukaan KKOP skematis, kini relatif terhadap elevasi runway ±144 m: ancangan naik 2%, transisi 1:7, horizontal dalam 45 m, conical naik, horizontal luar 150 m. Tombol kanan atas mengatur KKOP, jalan, air, pepohonan, kontur ketinggian (10 m/50 m), mode malam, dan relief vertikal (exaggeration 1×/1,5×/2×, default 1× jujur). Mode bebas untuk memutar sendiri. Pesawat dan sonar kebisingannya juga bisa dikendalikan dari panel kanan bawah — ilustrasi skematis, bukan kontur kebisingan resmi.'}
 ];
 let modeTur=true;
 const panel=document.getElementById('panel'),
@@ -814,7 +1023,8 @@ const panel=document.getElementById('panel'),
  hint=document.getElementById('hint'),modeBtn=document.getElementById('modeBtn'),
  kkopBtn=document.getElementById('kkopBtn'),skipBtn=document.getElementById('skipBtn'),
  jalanBtn=document.getElementById('jalanBtn'),airBtn=document.getElementById('airBtn'),
- pohonBtn=document.getElementById('pohonBtn'),malamBtn=document.getElementById('malamBtn'),
+ pohonBtn=document.getElementById('pohonBtn'),konturBtn=document.getElementById('konturBtn'),
+ malamBtn=document.getElementById('malamBtn'),
  exagBtn=document.getElementById('exagBtn'),
  titikProgres=[...document.querySelectorAll('#dots span')];
 const vTujuanPos=new THREE.Vector3(),vTujuanTgt=new THREE.Vector3(),lookTarget=new THREE.Vector3(0,140,0);
@@ -861,6 +1071,7 @@ function pasangToggle(tombol,grup,label){
 pasangToggle(jalanBtn,grupJalan,'Jaringan jalan');
 pasangToggle(airBtn,grupAir,'Sungai & danau');
 pasangToggle(pohonBtn,grupPohon,'Pepohonan');
+pasangToggle(konturBtn,grupKontur,'Kontur ketinggian'); // default tampil
 const PILIHAN_EXAG=[1,1.5,2]; let indeksExag=0;
 exagBtn.addEventListener('click',()=>{
  indeksExag=(indeksExag+1)%PILIHAN_EXAG.length;
@@ -879,6 +1090,10 @@ malamBtn.addEventListener('click',()=>{
  matLampu.opacity=modeMalam?0.95:0;
  matPijarLampu.opacity=modeMalam?0.16:0;
  matLampuRunway.opacity=modeMalam?0.95:0;
+ matKonturMinor.color.set(modeMalam?0xe8cf9f:0x6b4423);
+ matKonturMinor.opacity=modeMalam?0.38:0.30;
+ matKonturIndeks.color.set(modeMalam?0xffe9c4:0x4a2c14);
+ matKonturIndeks.opacity=modeMalam?0.75:0.62;
  malamBtn.textContent=modeMalam?'Mode senja':'Mode malam';
 });
 
@@ -900,7 +1115,8 @@ function selesaiIntro(){
  document.getElementById('skala').style.display='block';
  panel.style.display='block'; hint.style.display='block';
  document.getElementById('dots').style.display='flex';
- grupKKOP.visible=true; labelAktif=true; pesawat.visible=!kurangGerak;
+ grupKKOP.visible=true; labelAktif=true; pesawat.visible=true;
+ document.getElementById('panelPesawat').style.display='flex';
  document.body.style.overflow=''; scrollTo(0,0);
 }
 skipBtn.addEventListener('click',selesaiIntro);
@@ -919,21 +1135,56 @@ function animasiIntro(now){
  if(t>=1) selesaiIntro();
 }
 
-// ---- pesawat: ancangan akhir -> sentuh landasan -> menanjak lagi ----
-function gerakkanPesawat(now){
- const siklus=36000, s=-6800+((now%siklus)/siklus)*12000; // posisi sepanjang sumbu runway (m)
- let tinggi;
- if(s<-1150) tinggi=12+(-1150-s)*0.052;                    // glide slope ±3°
- else if(s<800) tinggi=12-(s+1150)*0.002;                  // flare & menggelinding
- else tinggi=8+(s-800)*0.06;                               // menanjak pergi
- pesawat.position.copy(pusatRunway).addScaledVector(dirRunway,s);
- pesawat.position.y=(DEM.elevBandara+tinggi)*EXAG;
- pesawat.rotation.set(0,ang,0);
- const kemiringan=s<-1150?0.035:(s>800?0.07:0.01); // hidung sedikit naik
- pesawat.rotateZ(kemiringan);
- pesawat.rotateX(Math.sin(now*0.0004)*0.03);               // goyangan sayap halus
- const kedip=(now%1100)<130?1:0.12;                        // suar anti-tabrakan berkedip
- suara.material.opacity=kedip; suara.scale.setScalar(6+kedip*7);
+// ---- pesawat terkendali pengguna + sonar (v10) ----
+const statusPesawat=document.getElementById('statusPesawat');
+function mulaiAnimasiPesawat(mode){
+ animPesawat.mode=mode; animPesawat.t=0; animPesawat.jeda=false; animPesawat.waktu=0;
+ document.getElementById('jedaBtn').textContent='Jeda';
+ pesawat.visible=true;
+}
+document.getElementById('lepasBtn').addEventListener('click',()=>mulaiAnimasiPesawat('lepas'));
+document.getElementById('mendaratBtn').addEventListener('click',()=>mulaiAnimasiPesawat('mendarat'));
+document.getElementById('jedaBtn').addEventListener('click',e=>{
+ if(!animPesawat.mode) return;
+ animPesawat.jeda=!animPesawat.jeda;
+ e.target.textContent=animPesawat.jeda?'Lanjut':'Jeda';
+});
+document.getElementById('cepatBtn').addEventListener('click',e=>{
+ const pilihan=[0.5,1,2];
+ animPesawat.kecepatan=pilihan[(pilihan.indexOf(animPesawat.kecepatan)+1)%3];
+ e.target.textContent='Kecepatan: '+String(animPesawat.kecepatan).replace('.',',')+'×';
+});
+document.getElementById('ikutBtn').addEventListener('click',e=>{
+ animPesawat.ikut=!animPesawat.ikut;
+ e.target.textContent='Ikuti: '+(animPesawat.ikut?'hidup':'mati');
+ if(!animPesawat.ikut&&!modeTur) controls.target.copy(lookTarget);
+});
+document.getElementById('sonarBtn').addEventListener('click',e=>{
+ animPesawat.sonar=!animPesawat.sonar;
+ e.target.textContent='Sonar: '+(animPesawat.sonar?'tampil':'sembunyi');
+});
+function gerakkanPesawat(now,dt){
+ let pose;
+ if(animPesawat.mode){
+  if(!animPesawat.jeda){
+   animPesawat.waktu+=dt*animPesawat.kecepatan;
+   animPesawat.t+=dt*animPesawat.kecepatan/animPesawat.durasi;
+  }
+  if(animPesawat.t>=1){ // selesai: kembali parkir, kamera normal lagi
+   animPesawat.mode=null; animPesawat.t=0; pose=poseParkir();
+  }else pose=posePesawat(animPesawat.mode,animPesawat.t);
+ }else pose=poseParkir();
+ terapkanPose(pose,now);
+ perbaruiSonar(pose);
+ if(statusPesawat.textContent!==pose.fase) statusPesawat.textContent=pose.fase;
+ if(animPesawat.ikut&&animPesawat.mode){ // kamera mengikuti dari belakang-samping
+  vArahPesawat.copy(dirRunway).applyAxisAngle(new THREE.Vector3(0,1,0),pose.yaw);
+  camera.position.copy(pesawat.position)
+   .addScaledVector(vArahPesawat,-340).addScaledVector(vSamping,210);
+  camera.position.y=pesawat.position.y+130;
+  lookTarget.copy(pesawat.position); camera.lookAt(lookTarget);
+  if(!modeTur) controls.target.copy(pesawat.position);
+ }
 }
 
 let skalaTerakhir=0;
@@ -968,8 +1219,8 @@ renderer.setAnimationLoop((now)=>{
    matBatang.opacity=jendelaMenyala; matTajuk.opacity=jendelaMenyala;}
   perbaruiKompasSkala(now);
   perbaruiLabel();
+  gerakkanPesawat(now,dt); // animasi hanya jalan atas perintah tombol
   if(!kurangGerak){
-   gerakkanPesawat(now);
    for(const a of awan){a.position.x+=a.userData.kecepatan*dt;
     if(a.position.x>11000) a.position.x=-11000;}
   }
