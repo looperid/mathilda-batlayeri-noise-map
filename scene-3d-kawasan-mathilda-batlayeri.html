@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Scene 3D Kawasan Mathilda Batlayeri — v11 Titik Toponimi, Kontur, Pesawat & Sonar Kebisingan</title>
+<title>Scene 3D Kawasan Mathilda Batlayeri — v12 Perbaikan Alas Bangunan, Kontur, Pesawat & Sonar Kebisingan</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;height:620vh;background:#1c2a3a}
@@ -461,7 +461,17 @@ const BANGUNAN=boxes.map((b,i)=>{
  let h=Math.min(9,Math.max(4,3.2+Math.sqrt(luas)*0.22))+hash(i*3+1)*0.7; // asumsi visual 4–9 m
  if(kompleks) h=Math.max(h,6.2);
  const atapH=Math.min(3,Math.max(1.1,Math.min(w,dep)*0.27));
- return {x:b[0]+w/2,z:-(b[1]+dep/2),w,dep,h,atapH,kompleks,tanah:elevasi(b[0]+w/2,b[1]+dep/2),tumbuh:0,
+ // alas bangunan: sampel terrain di seluruh tapak (grid ±2 m), bukan satu
+ // titik pusat — di lereng, titik pusat membuat sisi hulu tenggelam dan sisi
+ // hilir melayang. Lantai duduk di elevasi tapak tertinggi, dinding
+ // diperpanjang turun sampai di bawah elevasi tapak terendah (fondasi).
+ let tanahMin=1e9,tanahMax=-1e9;
+ const nxS=Math.max(2,Math.round(w/2)), nyS=Math.max(2,Math.round(dep/2));
+ for(let ix=0;ix<=nxS;ix++) for(let iy=0;iy<=nyS;iy++){
+  const e=elevasi(b[0]+w*ix/nxS,b[1]+dep*iy/nyS);
+  if(e<tanahMin)tanahMin=e; if(e>tanahMax)tanahMax=e;
+ }
+ return {x:b[0]+w/2,z:-(b[1]+dep/2),w,dep,h,atapH,kompleks,tanah:tanahMax,tanahMin,tanahMax,tumbuh:0,
   jarak:Math.hypot(b[0]-cx,b[1]-cy),
   warnaDinding:new THREE.Color(kompleks?(hash(i)>0.5?0xe8eef2:0xdfe8ee)
    :paletDinding[Math.floor(hash(i*5+2)*paletDinding.length)]),
@@ -494,10 +504,12 @@ const m4=new THREE.Matrix4(), q0=new THREE.Quaternion(),
  vPos=new THREE.Vector3(), vSkala=new THREE.Vector3();
 function setBangunan(i,tumbuh){ // tumbuh 0..1 (intro denah melipat)
  const b=BANGUNAN[i]; b.tumbuh=tumbuh;
- const dasar=b.tanah*EXAG, tinggiDinding=0.15+(b.h-0.15)*tumbuh;
- // dinding diperpanjang 2,5 m ke bawah tanah agar tidak melayang di lereng
- m4.compose(vPos.set(b.x,dasar+(tinggiDinding-2.5)/2,b.z),q0,
-  vSkala.set(b.w,tinggiDinding+2.5,b.dep));
+ const dasar=b.tanahMax*EXAG, tinggiDinding=0.15+(b.h-0.15)*tumbuh;
+ // fondasi: dinding turun sampai 1 m di bawah terrain terendah tapak
+ // (diskalakan EXAG bersama terrain) agar tidak tenggelam/melayang di lereng
+ const fondasi=(b.tanahMax-b.tanahMin)*EXAG+1;
+ m4.compose(vPos.set(b.x,dasar+(tinggiDinding-fondasi)/2,b.z),q0,
+  vSkala.set(b.w,tinggiDinding+fondasi,b.dep));
  instDinding.setMatrixAt(i,m4);
  const panjang=Math.max(b.w,b.dep)*1.07, lebar=Math.min(b.w,b.dep)*1.1;
  m4.compose(vPos.set(b.x,dasar+tinggiDinding,b.z),b.dep>b.w?qPutar:q0,
@@ -588,7 +600,11 @@ function meshDariPosisi(pos,mat,grup,renderOrder=1,offset=0.9){
    }
   }
  }
+ // jaringan jalan RDTR adalah jalan RENCANA: digambar tembus pandang agar
+ // terbaca sebagai rencana (bangunan eksisting yang dilalui trase tetap
+ // tampil utuh), bukan sebagai jalan eksisting yang menelan bangunan.
  const bahanJalan=warna=>new THREE.MeshStandardMaterial({color:warna,roughness:0.95,
+  transparent:true,opacity:0.55,depthWrite:false,
   polygonOffset:true,polygonOffsetFactor:-2});
  meshDariPosisi(posLingkungan,bahanJalan(0x776c5c),grupJalan,1,0.9);
  meshDariPosisi(posLokal,bahanJalan(0x4a4d52),grupJalan,2,0.9);
