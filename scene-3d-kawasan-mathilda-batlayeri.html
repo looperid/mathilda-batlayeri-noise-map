@@ -451,6 +451,13 @@ daftar(()=>{grupRunway.position.y=DEM.elevBandara*EXAG;});
 
 // ---- bangunan: dinding berwarna + atap prisma + jendela menyala ----
 const boxes=DATA.boxes;
+// Audit spasial 21 Des 2026 (temuan Nova: bangunan di jalur runway & pinggir
+// danau): indeks di bawah berpotongan tapaknya dengan landasan 2.300x45 m
+// (263, 418) atau masuk badan air Danau Lorulun (73, 134, 154, 172, 347, 397).
+// Disembunyikan dari scene saja [PERLU VALIDASI Nova] — posisi tidak dipindah,
+// data proyek asli tidak diubah. Bangunan darat dekat sempadan danau dan
+// bangunan kompleks bandara di strip selatan runway dipertahankan.
+const SEMBUNYI=new Set([73,134,154,172,263,347,397,418]);
 const paletDinding=[0xf3e6cf,0xeed9b8,0xe6c9a0,0xd9b48c,0xf0e2d4,0xe3d3c2,0xcfa87e,0xe8d8b0,0xd8c8e0,0xbcd0d8];
 const paletAtap=[0x9a4a38,0x8a4030,0xa85a40,0x6e6e72,0x7d7f84,0x5d4a3a,0x74584a,0x4e5a66,0xb06a48];
 const KOMPLEKS=new Set(EXTRA.complexIdx); // 22 footprint terdekat di sisi selatan runway
@@ -504,6 +511,7 @@ const m4=new THREE.Matrix4(), q0=new THREE.Quaternion(),
  vPos=new THREE.Vector3(), vSkala=new THREE.Vector3();
 function setBangunan(i,tumbuh){ // tumbuh 0..1 (intro denah melipat)
  const b=BANGUNAN[i]; b.tumbuh=tumbuh;
+ if(SEMBUNYI.has(i)){const nol=new THREE.Matrix4().makeScale(0,0,0);instDinding.setMatrixAt(i,nol);instAtap.setMatrixAt(i,nol);return;}
  const dasar=b.tanahMax*EXAG, tinggiDinding=0.15+(b.h-0.15)*tumbuh;
  // fondasi: dinding turun sampai 1 m di bawah terrain terendah tapak
  // (diskalakan EXAG bersama terrain) agar tidak tenggelam/melayang di lereng
@@ -523,6 +531,7 @@ daftar(()=>{BANGUNAN.forEach((b,i)=>setBangunan(i,b.tumbuh));
 // jendela menyala hangat (muncul setelah intro)
 const posisiJendela=[];
 BANGUNAN.forEach((b,i)=>{
+ if(SEMBUNYI.has(i)) return; // tanpa jendela untuk bangunan tersembunyi
  const jumlah=Math.max(2,Math.min(5,Math.round(b.w/4)));
  for(const sisi of [1,-1]) for(let k=0;k<jumlah;k++){
   if(hash(i*13+k*7+sisi)<0.3) continue;
