@@ -1,0 +1,33 @@
+name: publish-extract
+on:
+  push:
+    branches: [main]
+    paths: ['rollback-mathilda.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract rollback scene and clean up
+        run: |
+          unzip -l rollback-mathilda.zip
+          rm -rf /tmp/pub && mkdir -p /tmp/pub
+          unzip -o rollback-mathilda.zip -d /tmp/pub
+          ls -la /tmp/pub
+          test -s /tmp/pub/scene-3d-kawasan-mathilda-batlayeri.html
+          if grep -q PandhuWibowo /tmp/pub/scene-3d-kawasan-mathilda-batlayeri.html; then echo "PandhuWibowo still present"; exit 1; fi
+          echo "PandhuWibowo absent"
+          grep -c INDOMAP /tmp/pub/scene-3d-kawasan-mathilda-batlayeri.html || true
+          grep -ci AllWeather /tmp/pub/scene-3d-kawasan-mathilda-batlayeri.html || true
+          cp /tmp/pub/scene-3d-kawasan-mathilda-batlayeri.html scene-3d-kawasan-mathilda-batlayeri.html
+          test -s scene-3d-kawasan-mathilda-batlayeri.html
+          ls -lh scene-3d-kawasan-mathilda-batlayeri.html
+          rm rollback-mathilda.zip .github/workflows/publish-extract.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Rollback INDOMAP terrain AllWeather Mathilda Batlayeri, hapus versi Pandhu"
+          git push
