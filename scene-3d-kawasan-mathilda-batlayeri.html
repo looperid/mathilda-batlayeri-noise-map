@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Scene 3D Kawasan Mathilda Batlayeri — v13.1 Gaya Peta Miniatur, Pepohonan Sebaran Tajuk, Kontur, Pesawat & Sonar</title>
+<title>Scene 3D Kawasan Mathilda Batlayeri — v13.2 Kandidat Terrain Prototipe (belum live)</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;height:620vh;background:#1c2a3a}
@@ -127,7 +127,7 @@ canvas{position:fixed;inset:0;z-index:0;display:block;touch-action:pan-y}
 <button id="toponimiBtn" class="tombol">Titik toponimi: tampil</button>
 <button id="malamBtn" class="tombol">Mode malam</button>
 
-<button id="exagBtn" class="tombol">Relief vertikal: 1×</button>
+<button id="exagBtn" class="tombol">Relief vertikal: 1,5×</button>
 </div>
 <div id="kompas" class="glass"><div class="jarum" id="jarumKompas"><span>U</span></div><div class="tengah"></div></div>
 <div id="skala" class="glass"><div id="skalaTeks">500 m</div><div class="batang" id="skalaBatang" style="width:120px"></div></div>
@@ -181,7 +181,7 @@ const DEM={"n": 256, "ext": 15000, "elevBandara": 143.95, "levelDanau": 140.0, "
 const demView=new DataView(Uint8Array.from(atob(DEM.data),c=>c.charCodeAt(0)).buffer);
 const demGrid=new Float32Array(DEM.n*DEM.n);
 for(let i=0;i<demGrid.length;i++) demGrid[i]=demView.getUint16(i*2,true)/10;
-let EXAG=1; // exaggeration vertikal (default 1x jujur)
+let EXAG=1.5; // kandidat: relief 1,5x seperti prototipe terrain pilihan Nova; tombol bisa kembali ke 1x/2x
 function elevasi(x,y){ // x,y koordinat lokal (y = utara); interpolasi segitiga
  // yang sama persis dengan triangulasi mesh terrain agar objek duduk tepat.
  const n=DEM.n, fx=Math.min(n-1.001,Math.max(0,(x+DEM.ext/2)/DEM.ext*(n-1))),
@@ -311,9 +311,11 @@ const tanahGeo=new THREE.BufferGeometry();
 {
  const n=DEM.n, pos=new Float32Array(n*n*3), uv=new Float32Array(n*n*2),
        warna=new Float32Array(n*n*3), indeks=[];
- const cLaut=new THREE.Color(0.32,0.48,0.62), cPasir=new THREE.Color(1.32,1.16,0.76),
-       cRendah=new THREE.Color(0.9,1.05,0.87), cTengah=new THREE.Color(1.02,1.0,0.85),
-       cTinggi=new THREE.Color(1.12,0.97,0.78), cCuram=new THREE.Color(0.68,0.62,0.54),
+ // palet tematik prototipe terrain pilihan Nova (30 Des 2026): hijau rendah ->
+ // hijau kekuningan -> cokelat muda tinggi, lereng curam keabu-abuan, air biru.
+ const cLaut=new THREE.Color(0x3d7ea6), cPasir=new THREE.Color(0xc2b280),
+       cRendah=new THREE.Color(0x6fae5a), cTengah=new THREE.Color(0x9dbb62),
+       cTinggi=new THREE.Color(0xc2b280), cCuram=new THREE.Color(0x8a7f70),
        cTmp=new THREE.Color();
  for(let j=0;j<n;j++) for(let i=0;i<n;i++){
   const x=-DEM.ext/2+DEM.ext*i/(n-1), y=-DEM.ext/2+DEM.ext*j/(n-1), k=j*n+i;
@@ -322,11 +324,10 @@ const tanahGeo=new THREE.BufferGeometry();
   const e=elevasi(x,y);
   const gx=(elevasi(x+70,y)-elevasi(x-70,y))/140, gy=(elevasi(x,y+70)-elevasi(x,y-70))/140;
   const lereng=Math.hypot(gx,gy);
-  if(e<0.6) cTmp.copy(cLaut);
-  else if(e<4) cTmp.lerpColors(cPasir,cRendah,(e-0.6)/3.4);
-  else if(e<90) cTmp.lerpColors(cRendah,cTengah,(e-4)/86);
-  else cTmp.lerpColors(cTengah,cTinggi,Math.min(1,(e-90)/90));
-  if(lereng>0.35) cTmp.lerp(cCuram,Math.min(0.75,(lereng-0.35)*1.1));
+  if(e<2) cTmp.copy(cLaut);
+  else if(e<110) cTmp.lerpColors(cRendah,cTengah,Math.min(1,e/110));
+  else cTmp.lerpColors(cTengah,cTinggi,Math.min(1,(e-110)/80));
+  if(lereng>0.45) cTmp.lerp(cCuram,Math.min(0.8,lereng-0.3));
   // hillshade halus dari arah matahari sore
   const nx=-gx, ny=1, nz=gy, nl=Math.hypot(nx,ny,nz);
   const dot=(nx*arahMatahari.x+ny*arahMatahari.y+nz*arahMatahari.z)/nl;
@@ -342,7 +343,7 @@ const tanahGeo=new THREE.BufferGeometry();
  tanahGeo.setIndex(indeks);
 }
 const tanah=new THREE.Mesh(tanahGeo,new THREE.MeshStandardMaterial(
- {map:teksturTanah(),roughness:1,vertexColors:true}));
+ {roughness:1,vertexColors:true}));
 tanah.receiveShadow=true; scene.add(tanah);
 daftar(()=>{ // pasang ketinggian terrain (ikut EXAG)
  const p=tanahGeo.attributes.position;
@@ -1347,7 +1348,7 @@ pasangToggle(airBtn,grupAir,'Sungai & danau');
 pasangToggle(pohonBtn,grupPohon,'Pepohonan');
 pasangToggle(konturBtn,grupKontur,'Kontur ketinggian'); // default tampil
 pasangToggle(document.getElementById('toponimiBtn'),grupToponimi,'Titik toponimi'); // default tampil
-const PILIHAN_EXAG=[1,1.5,2]; let indeksExag=0;
+const PILIHAN_EXAG=[1,1.5,2]; let indeksExag=1;
 exagBtn.addEventListener('click',()=>{
  indeksExag=(indeksExag+1)%PILIHAN_EXAG.length;
  EXAG=PILIHAN_EXAG[indeksExag];
