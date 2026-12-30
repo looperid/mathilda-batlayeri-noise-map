@@ -14,7 +14,11 @@ jobs:
       - name: Extract scene HTML and clean up
         run: |
           unzip -l publish-mathilda.zip
-          unzip -o publish-mathilda.zip scene-3d-kawasan-mathilda-batlayeri.html
+          rm -rf /tmp/pub && mkdir -p /tmp/pub
+          unzip -o publish-mathilda.zip -d /tmp/pub
+          src=$(find /tmp/pub -name scene-3d-kawasan-mathilda-batlayeri.html | head -1)
+          test -n "$src"
+          cp "$src" scene-3d-kawasan-mathilda-batlayeri.html
           test -s scene-3d-kawasan-mathilda-batlayeri.html
           grep -c PandhuWibowo scene-3d-kawasan-mathilda-batlayeri.html || true
           rm publish-mathilda.zip .github/workflows/publish-extract.yml
