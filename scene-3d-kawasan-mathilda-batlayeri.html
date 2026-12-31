@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Scene 3D Kawasan Mathilda Batlayeri — v13.5 Terrain DEMNAS + Tekstur Fasad Asli 6 Bangunan + Langit AllWeatherJS</title>
+<title>Scene 3D Kawasan Mathilda Batlayeri — v13.5 + Contoh Alas Maket &amp; Ekspor STL (kandidat, belum live)</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;height:620vh;background:#1c2a3a}
@@ -128,6 +128,8 @@ canvas{position:fixed;inset:0;z-index:0;display:block;touch-action:pan-y}
 <button id="malamBtn" class="tombol">Mode malam</button>
 
 <button id="exagBtn" class="tombol">Relief vertikal: 1,5×</button>
+<button id="maketBtn" class="tombol">Alas maket: tampil</button>
+<button id="stlBtn" class="tombol">Ekspor STL relief (cetak 3D)</button>
 </div>
 <div id="kompas" class="glass"><div class="jarum" id="jarumKompas"><span>U</span></div><div class="tengah"></div></div>
 <div id="skala" class="glass"><div id="skalaTeks">500 m</div><div class="batang" id="skalaBatang" style="width:120px"></div></div>
@@ -166,6 +168,7 @@ canvas{position:fixed;inset:0;z-index:0;display:block;touch-action:pan-y}
 </div>
 <div id="kartuTopo" class="glass"><button type="button" class="tutupKartu" id="tutupKartuTopo" aria-label="Tutup">✕</button><h3 id="kartuJudul"></h3><div id="kartuIsi"></div></div>
 <div id="labelCuaca" style="position:fixed;left:10px;bottom:34px;z-index:30;background:rgba(12,18,28,.55);color:#ffe9c4;padding:5px 10px;border-radius:999px;font:600 11.5px system-ui">Langit AllWeatherJS preset fair — ilustrasi, bukan data cuaca</div>
+<div id="labelMaket" style="position:fixed;left:10px;bottom:62px;z-index:30;background:rgba(58,38,20,.62);color:#ffe9c4;padding:5px 10px;border-radius:999px;font:600 11.5px system-ui;max-width:calc(100vw - 20px)">Contoh alas maket + ekspor STL relief — ilustrasi, bukan data resmi</div>
 <div id="kredit">Aplikasi ini dibuat oleh Nova Teddy C</div>
 <script type="module">
 import * as THREE from 'three';
@@ -359,6 +362,104 @@ daftar(()=>{ // pasang ketinggian terrain (ikut EXAG)
  for(let k=0;k<p.count;k++) p.setY(k,tinggiXZ(p.getX(k),p.getZ(k)));
  p.needsUpdate=true; tanahGeo.computeVertexNormals();
 });
+
+// ---- CONTOH alas maket (cutaway) + ekspor STL relief — kandidat, belum live ----
+// Prinsip dari city-3d (danimarindev, MIT): scene duduk di atas balok padat
+// seperti maket fisik + relief bisa diekspor STL untuk cetak 3D. Di sini
+// hanya prinsipnya yang diadaptasi orisinal ke grid DEMNAS yang sudah ada:
+// dinding sisi mengikuti profil tepi terrain (skirt), tanpa data baru.
+// ILUSTRASI: ketebalan alas dan relief cetak dipertebal agar terbaca,
+// bukan skala survei dan bukan data resmi.
+const grupMaket=new THREE.Group(); scene.add(grupMaket);
+const DASAR_MAKET=-520; // dasar dinding sisi (satuan scene = meter, di bawah elevasi 0)
+const kelilingMaket=[]; // [x, yUtara] searah jarum jam dilihat dari atas
+for(let i=0;i<DEM.n;i++) kelilingMaket.push([-DEM.ext/2+DEM.ext*i/(DEM.n-1),-DEM.ext/2]);
+for(let j=1;j<DEM.n;j++) kelilingMaket.push([DEM.ext/2,-DEM.ext/2+DEM.ext*j/(DEM.n-1)]);
+for(let i=DEM.n-2;i>=0;i--) kelilingMaket.push([-DEM.ext/2+DEM.ext*i/(DEM.n-1),DEM.ext/2]);
+for(let j=DEM.n-2;j>=1;j--) kelilingMaket.push([-DEM.ext/2,-DEM.ext/2+DEM.ext*j/(DEM.n-1)]);
+const geoSisiMaket=new THREE.BufferGeometry();
+{
+ const m=kelilingMaket.length, pos=new Float32Array(m*2*3), warna=new Float32Array(m*2*3), indeks=[];
+ const cAtas=new THREE.Color(0x9a7a52), cBawah=new THREE.Color(0x5d4630);
+ kelilingMaket.forEach((p,k)=>{
+  pos[k*6]=p[0]; pos[k*6+2]=-p[1];            // titik atas (Y diisi daftar)
+  pos[k*6+3]=p[0]; pos[k*6+4]=DASAR_MAKET; pos[k*6+5]=-p[1];
+  warna.set([cAtas.r,cAtas.g,cAtas.b,cBawah.r,cBawah.g,cBawah.b],k*6);
+  const k2=(k+1)%m; indeks.push(k*2,k2*2,k*2+1, k2*2,k2*2+1,k*2+1);
+ });
+ geoSisiMaket.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ geoSisiMaket.setAttribute('color',new THREE.BufferAttribute(warna,3));
+ geoSisiMaket.setIndex(indeks);
+}
+const sisiMaket=new THREE.Mesh(geoSisiMaket,new THREE.MeshStandardMaterial(
+ {roughness:1,vertexColors:true,side:THREE.DoubleSide}));
+grupMaket.add(sisiMaket);
+daftar(()=>{ // tepi atas dinding mengikuti terrain + EXAG
+ const p=geoSisiMaket.attributes.position;
+ kelilingMaket.forEach((q,k)=>p.setY(k*2,tinggi(q[0],q[1])));
+ p.needsUpdate=true; geoSisiMaket.computeVertexNormals();
+});
+const alasMaket=new THREE.Mesh(new THREE.BoxGeometry(DEM.ext,170,DEM.ext),
+ new THREE.MeshStandardMaterial({color:0x6e5136,roughness:0.95}));
+alasMaket.position.y=DASAR_MAKET-85; grupMaket.add(alasMaket);
+// mode maket: laut hamparan jauh disembunyikan agar balok terbaca sebagai maket
+let maketTampil=true; laut.visible=false;
+document.getElementById('maketBtn').addEventListener('click',e=>{
+ maketTampil=!maketTampil;
+ grupMaket.visible=maketTampil; laut.visible=!maketTampil;
+ e.target.textContent='Alas maket: '+(maketTampil?'tampil':'sembunyi');
+ document.getElementById('labelMaket').style.display=maketTampil?'':'none';
+});
+
+// MAKET-STL-MULAI (fungsi murni dari grid DEM yang sudah ada; diuji terpisah)
+// STL biner relief: lebar cetak 160 mm, alas 6 mm, relief dipertebal
+// (elevasi x EXAG x 0,04 mm) agar terbaca saat dicetak — ilustrasi.
+function buatStlRelief(){
+ const langkah=2, m=Math.floor((DEM.n-1)/langkah)+1; // 128x128 titik
+ const lebarMm=160, alasMm=6, skalaZ=0.04*EXAG;
+ const titik=(i,j)=>{ // i,j indeks grid hasil downsample -> [xMm,yMm,zMm]
+  const gi=Math.min(DEM.n-1,i*langkah), gj=Math.min(DEM.n-1,j*langkah);
+  return [gi/(DEM.n-1)*lebarMm, gj/(DEM.n-1)*lebarMm,
+          alasMm+demGrid[gj*DEM.n+gi]*skalaZ];
+ };
+ const segitiga=[];
+ for(let j=0;j<m-1;j++) for(let i=0;i<m-1;i++){
+  const a=titik(i,j),b=titik(i+1,j),c=titik(i,j+1),d=titik(i+1,j+1);
+  segitiga.push([a,b,c],[b,d,c]);
+ }
+ const tepi=[];
+ for(let i=0;i<m;i++) tepi.push(titik(i,0));
+ for(let j=1;j<m;j++) tepi.push(titik(m-1,j));
+ for(let i=m-2;i>=0;i--) tepi.push(titik(i,m-1));
+ for(let j=m-2;j>=1;j--) tepi.push(titik(0,j));
+ tepi.forEach((p,k)=>{
+  const q=tepi[(k+1)%tepi.length];
+  const pB=[p[0],p[1],0], qB=[q[0],q[1],0];
+  segitiga.push([p,qB,pB],[p,q,qB]);
+ });
+ segitiga.push([[0,0,0],[0,lebarMm,0],[lebarMm,0,0]],
+               [[lebarMm,0,0],[0,lebarMm,0],[lebarMm,lebarMm,0]]);
+ const buf=new ArrayBuffer(84+segitiga.length*50), dv=new DataView(buf);
+ dv.setUint32(80,segitiga.length,true);
+ segitiga.forEach((t,k)=>{
+  const [a,b,c]=t, ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],
+        vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+  let nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+  const L=Math.hypot(nx,ny,nz)||1; nx/=L; ny/=L; nz/=L;
+  const o=84+k*50;
+  [nx,ny,nz,...a,...b,...c].forEach((v,q)=>dv.setFloat32(o+q*4,v,true));
+ });
+ return buf;
+}
+// MAKET-STL-SELESAI
+document.getElementById('stlBtn').addEventListener('click',()=>{
+ const blob=new Blob([buatStlRelief()],{type:'model/stl'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='mathilda-relief-maket.stl'; a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+});
+
 
 // ---- garis kontur ketinggian (v10) dari grid DEMNAS yang sama ----
 // Marching squares per level di grid 256x256: minor tiap 10 m, indeks tiap
